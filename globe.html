@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Globe · David Thurston</title>
+  <meta name="description" content="A draggable, spinnable 3D globe of the world — built from scratch in vanilla JS with an orthographic projection." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz@0,6..72;1,6..72&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=9" />
+  <style>
+    /* ---------- Globe page ---------- */
+    .globe-intro { max-width: 700px; color: var(--text-muted); font-size: 1.05rem; margin-bottom: 22px; }
+    .globe-layout { display: grid; grid-template-columns: 1fr 300px; gap: 22px; align-items: start; }
+    @media (max-width: 860px) { .globe-layout { grid-template-columns: 1fr; } }
+
+    .globe-canvas-wrap {
+      position: relative; border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; box-shadow: var(--shadow);
+      background:
+        radial-gradient(120% 120% at 30% 20%, color-mix(in srgb, var(--bg-alt) 60%, transparent), var(--bg-alt));
+    }
+    [data-theme="dark"] .globe-canvas-wrap {
+      background: radial-gradient(120% 120% at 30% 20%, #0c1428, #05070f);
+    }
+    #globe { width: 100%; height: 74vh; min-height: 480px; display: block; cursor: grab; touch-action: none; }
+    #globe.grabbing { cursor: grabbing; }
+
+    /* faint stars in dark mode */
+    [data-theme="dark"] .globe-canvas-wrap::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.6;
+      background-image:
+        radial-gradient(1px 1px at 12% 22%, #fff, transparent),
+        radial-gradient(1px 1px at 68% 14%, #cdd8ff, transparent),
+        radial-gradient(1px 1px at 84% 60%, #fff, transparent),
+        radial-gradient(1px 1px at 24% 72%, #dfe6ff, transparent),
+        radial-gradient(1px 1px at 46% 40%, #fff, transparent),
+        radial-gradient(1px 1px at 92% 32%, #fff, transparent),
+        radial-gradient(1px 1px at 8% 54%, #cdd8ff, transparent),
+        radial-gradient(1px 1px at 58% 82%, #fff, transparent),
+        radial-gradient(1px 1px at 36% 12%, #fff, transparent),
+        radial-gradient(1px 1px at 76% 90%, #dfe6ff, transparent);
+    }
+
+    .globe-controls { position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
+    .globe-controls button {
+      width: 38px; height: 38px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 1.15rem; line-height: 1; cursor: pointer;
+      box-shadow: var(--shadow); transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .globe-controls button:hover { border-color: var(--accent); color: var(--accent); }
+    .globe-controls button.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    .globe-hud {
+      position: absolute; left: 12px; bottom: 12px; z-index: 2;
+      font-family: monospace; font-size: 0.72rem; color: var(--text-muted);
+      background: color-mix(in srgb, var(--card) 78%, transparent);
+      border: 1px solid var(--border); border-radius: 8px; padding: 5px 9px;
+      backdrop-filter: blur(6px); pointer-events: none; letter-spacing: 0.3px;
+    }
+    .globe-loading {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted); font-size: 0.95rem; z-index: 3;
+    }
+
+    .globe-side { display: flex; flex-direction: column; gap: 18px; position: sticky; top: 84px; }
+    .globe-card {
+      border: 1px solid var(--border); border-radius: var(--radius); background: var(--card);
+      padding: 20px; box-shadow: var(--shadow);
+    }
+    .globe-card h4 { font-size: 1.05rem; margin-bottom: 12px; }
+    .globe-card p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px; }
+    .globe-card p:last-child { margin-bottom: 0; }
+    .globe-card kbd {
+      font-family: monospace; font-size: 0.78rem; background: var(--accent-soft); color: var(--accent);
+      border-radius: 5px; padding: 1px 6px; border: 1px solid var(--border);
+    }
+    .globe-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .globe-list li { display: flex; gap: 10px; align-items: baseline; color: var(--text-muted); font-size: 0.88rem; }
+    .globe-list li b { color: var(--text); font-weight: 600; min-width: 78px; }
+
+    .fly-btn {
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--bg-alt); color: var(--text);
+      border-radius: 999px; padding: 5px 12px; font-size: 0.82rem; font-weight: 500;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .fly-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .fly-btn:hover { border-color: var(--accent); color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav container">
+      <a href="index.html" class="brand">DT</a>
+      <div class="nav-links">
+        <a href="index.html">About Me</a>
+        <a href="favorites.html">My Favorite Things</a>
+        <a href="music.html">Music</a>
+        <a href="projects.html" class="active">Projects</a>
+        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="section container">
+      <h3 class="section-title page-title">Interactive Globe</h3>
+      <p class="globe-intro">
+        A 3D globe of the world you can grab and spin — drag to rotate, scroll to zoom, and give it a
+        flick to send it spinning. Built entirely from scratch in vanilla JavaScript: an orthographic
+        projection painted onto a <code>&lt;canvas&gt;</code>, with real coastlines and borders for all
+        ~180 countries. No maps library, no build step.
+      </p>
+
+      <div class="globe-layout">
+        <div class="globe-canvas-wrap">
+          <canvas id="globe"></canvas>
+          <div class="globe-controls">
+            <button id="btn-zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+            <button id="btn-zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+            <button id="btn-spin" title="Toggle auto-spin" aria-label="Toggle auto-spin">⟳</button>
+            <button id="btn-grid" title="Toggle grid" aria-label="Toggle graticule">#</button>
+            <button id="btn-reset" title="Reset view" aria-label="Reset view">⌂</button>
+          </div>
+          <div class="globe-hud" id="hud">—</div>
+          <div class="globe-loading" id="loading">Loading world…</div>
+        </div>
+
+        <aside class="globe-side">
+          <div class="globe-card">
+            <h4>Controls</h4>
+            <p><kbd>drag</kbd> rotate the globe · flick to spin</p>
+            <p><kbd>scroll</kbd> / <kbd>+ −</kbd> zoom in and out</p>
+            <p><kbd>⟳</kbd> toggle auto-spin · <kbd>⌂</kbd> reset</p>
+            <p>Hover a dot to name a city.</p>
+          </div>
+          <div class="globe-card">
+            <h4>Fly to…</h4>
+            <div class="fly-chips" id="fly-chips"></div>
+          </div>
+          <div class="globe-card">
+            <h4>How it works</h4>
+            <p>Each country is a list of latitude/longitude rings. Every frame, the points are rotated
+               around the Earth's center and flattened with an <b>orthographic projection</b> — the same
+               view you'd get looking at a real ball from far away.</p>
+            <p>Land wrapping around the horizon is clipped to the visible hemisphere so it fills cleanly
+               right up to the globe's rim.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">Built by David Thurston · vanilla JS + canvas</footer>
+
+  <script src="script.js?v=9"></script>
+  <script>
+  (function () {
+    const canvas = document.getElementById("globe");
+    const ctx = canvas.getContext("2d");
+    const hud = document.getElementById("hud");
+    const loading = document.getElementById("loading");
+    const root = document.documentElement;
+    const TAU = Math.PI * 2, D2R = Math.PI / 180;
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // ---- View state (angles in radians) ----
+    const view = {
+      lon: 10 * D2R,      // center longitude facing viewer
+      lat: 18 * D2R,      // center latitude
+      zoom: 1,            // radius multiplier
+    };
+    let spinning = !prefersReduced;
+    let showGrid = true;
+    let dragging = false;
+    let momentum = { lon: 0, lat: 0 };
+    let last = { x: 0, y: 0 };
+    let hoverCity = null;
+    let pointer = null;    // last pointer pos in canvas coords
+    let anim = null;       // {lon,lat,zoom targets, t}
+    let world = null;      // preprocessed country rings
+    let needsRender = true;
+    const spinSpeed = 0.0014;
+
+    // ---- Palettes (theme aware) ----
+    const PALETTES = {
+      light: {
+        oceanIn: "#bcd8ff", oceanOut: "#5487c9",
+        land: "#f4ecda", border: "rgba(96,74,44,0.30)",
+        grat: "rgba(255,255,255,0.45)", atmo: "rgba(90,150,240,0.55)",
+        shade: "rgba(10,30,60,0.28)", spec: "rgba(255,255,255,0.35)",
+        city: "#e0533a", cityRing: "#ffffff", cityText: "#2a1f16", cityBg: "rgba(255,255,255,0.92)",
+      },
+      dark: {
+        oceanIn: "#1c436e", oceanOut: "#081426",
+        land: "#3a4f6e", border: "rgba(170,195,235,0.28)",
+        grat: "rgba(150,185,245,0.16)", atmo: "rgba(90,150,255,0.6)",
+        shade: "rgba(0,0,0,0.40)", spec: "rgba(180,205,255,0.18)",
+        city: "#ffb454", cityRing: "#1b2233", cityText: "#e9eefb", cityBg: "rgba(20,27,44,0.92)",
+      },
+    };
+    const pal = () => PALETTES[root.getAttribute("data-theme") === "dark" ? "dark" : "light"];
+
+    // ---- Cities: [name, lon, lat] ----
+    const CITIES = [
+      ["New York", -74.0, 40.7], ["Los Angeles", -118.2, 34.0], ["Mexico City", -99.1, 19.4],
+      ["Bogotá", -74.1, 4.6], ["Lima", -77.0, -12.0], ["Buenos Aires", -58.4, -34.6],
+      ["São Paulo", -46.6, -23.5], ["Reykjavík", -21.9, 64.1], ["London", -0.13, 51.5],
+      ["Paris", 2.35, 48.85], ["Madrid", -3.7, 40.4], ["Rome", 12.5, 41.9],
+      ["Berlin", 13.4, 52.5], ["Moscow", 37.6, 55.75], ["Cairo", 31.2, 30.0],
+      ["Lagos", 3.4, 6.5], ["Nairobi", 36.8, -1.3], ["Cape Town", 18.4, -33.9],
+      ["Istanbul", 29.0, 41.0], ["Dubai", 55.3, 25.2], ["Mumbai", 72.8, 19.1],
+      ["New Delhi", 77.2, 28.6], ["Bangkok", 100.5, 13.75], ["Singapore", 103.8, 1.35],
+      ["Jakarta", 106.8, -6.2], ["Beijing", 116.4, 39.9], ["Shanghai", 121.5, 31.2],
+      ["Hong Kong", 114.2, 22.3], ["Seoul", 127.0, 37.55], ["Tokyo", 139.7, 35.7],
+      ["Sydney", 151.2, -33.87], ["Auckland", 174.76, -36.85], ["Honolulu", -157.86, 21.3],
+    ].map(([name, lon, lat]) => ({ name, lon: lon * D2R, lat: lat * D2R }));
+
+    const FLY = ["London", "Tokyo", "New York", "Sydney", "Cairo", "São Paulo", "Reykjavík"];
+
+    // ---- Canvas sizing (DPR aware) ----
+    let W = 0, H = 0, dpr = 1;
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = canvas.clientWidth; H = canvas.clientHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      needsRender = true;
+    }
+    new ResizeObserver(resize).observe(canvas);
+
+    // ---- Load + preprocess geometry ----
+    // Subdivide long edges once (rotation independent) and cache cos/sin of lat.
+    function preprocess(countries) {
+      const MAXSTEP = 4 * D2R;
+      const out = [];
+      for (const rings of countries) {
+        const proc = [];
+        for (const ring of rings) {
+          const pts = [];
+          for (let i = 0; i < ring.length; i++) {
+            const a = ring[i], b = ring[(i + 1) % ring.length];
+            const lon1 = a[0] * D2R, lat1 = a[1] * D2R;
+            const lon2 = b[0] * D2R, lat2 = b[1] * D2R;
+            let dlon = lon2 - lon1;
+            if (dlon > Math.PI) dlon -= TAU; else if (dlon < -Math.PI) dlon += TAU;
+            const dlat = lat2 - lat1;
+            const steps = Math.max(1, Math.ceil(Math.max(Math.abs(dlon), Math.abs(dlat)) / MAXSTEP));
+            for (let s = 0; s < steps; s++) {
+              const t = s / steps;
+              const lon = lon1 + dlon * t, lat = lat1 + dlat * t;
+              pts.push({ lon, sLat: Math.sin(lat), cLat: Math.cos(lat) });
+            }
+          }
+          if (pts.length >= 3) proc.push(pts);
+        }
+        if (proc.length) out.push(proc);
+      }
+      return out;
+    }
+
+    fetch("world.json")
+      .then((r) => r.json())
+      .then((data) => {
+        world = preprocess(data.countries);
+        loading.style.display = "none";
+        needsRender = true;
+      })
+      .catch(() => {
+        loading.textContent = "Couldn't load world data.";
+      });
+
+    // ---- Projection helpers (current frame) ----
+    let sinLat0, cosLat0, cx, cy, R;
+    function frameSetup() {
+      sinLat0 = Math.sin(view.lat); cosLat0 = Math.cos(view.lat);
+      cx = W / 2; cy = H / 2;
+      R = (Math.min(W, H) / 2) * 0.92 * view.zoom;
+    }
+    // Rotate a lon/(sin,cos lat) point into viewer space. Z>=0 == front hemisphere.
+    function rot(lon, sLat, cLat) {
+      const dl = lon - view.lon;
+      const cDl = Math.cos(dl), sDl = Math.sin(dl);
+      const X = cLat * sDl;
+      const Y = cosLat0 * sLat - sinLat0 * cLat * cDl;
+      const Z = sinLat0 * sLat + cosLat0 * cLat * cDl;
+      return { X, Y, Z };
+    }
+
+    // Sutherland–Hodgman clip of a rotated ring against the front hemisphere (Z>=0).
+    // Boundary crossings are pushed onto the unit circle (the projected horizon).
+    function clipFront(pts) {
+      const out = [];
+      const n = pts.length;
+      let prev = rot(pts[n - 1].lon, pts[n - 1].sLat, pts[n - 1].cLat);
+      let prevIn = prev.Z >= 0;
+      for (let i = 0; i < n; i++) {
+        const cur = rot(pts[i].lon, pts[i].sLat, pts[i].cLat);
+        const curIn = cur.Z >= 0;
+        if (curIn !== prevIn) out.push(intersect(prev, cur));
+        if (curIn) out.push({ X: cur.X, Y: cur.Y, limb: false });
+        prev = cur; prevIn = curIn;
+      }
+      return out;
+    }
+    function intersect(a, b) {
+      const t = a.Z / (a.Z - b.Z);
+      let X = a.X + t * (b.X - a.X), Y = a.Y + t * (b.Y - a.Y);
+      const r = Math.hypot(X, Y) || 1;
+      return { X: X / r, Y: Y / r, limb: true };
+    }
+
+    // For a horizon chord between two rim points, choose the arc that bulges AWAY
+    // from the disk centre (i.e. follows the sphere's edge). Winding-independent.
+    function fillArc(path, a, b) {
+      const a1 = Math.atan2(a.Y, a.X);
+      let a2 = Math.atan2(b.Y, b.X);
+      while (a2 < a1) a2 += TAU;                 // CCW candidate end
+      const mid = (a1 + a2) / 2;
+      const px = Math.cos(mid), py = Math.sin(mid);
+      const cvx = b.X - a.X, cvy = b.Y - a.Y;
+      const sideP = cvx * (py - a.Y) - cvy * (px - a.X);
+      const sideO = cvx * (0 - a.Y) - cvy * (0 - a.X);
+      let start = a1, end = a2;
+      if (sideP * sideO >= 0) { end = a2 - TAU; } // origin on same side -> go CW instead
+      const span = end - start;
+      const steps = Math.max(1, Math.ceil(Math.abs(span) / 0.06));
+      for (let k = 1; k < steps; k++) {
+        const ang = start + span * (k / steps);
+        path.lineTo(cx + R * Math.cos(ang), cy - R * Math.sin(ang));
+      }
+    }
+
+    function render() {
+      frameSetup();
+      const p = pal();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      if (R <= 0) return;
+
+      // Atmosphere glow
+      const glow = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 1.14);
+      glow.addColorStop(0, p.atmo);
+      glow.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(cx, cy, R * 1.14, 0, TAU); ctx.fill();
+
+      // Clip everything else to the globe disk
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.clip();
+
+      // Ocean
+      const ocean = ctx.createRadialGradient(cx - R * 0.25, cy - R * 0.25, R * 0.1, cx, cy, R);
+      ocean.addColorStop(0, p.oceanIn);
+      ocean.addColorStop(1, p.oceanOut);
+      ctx.fillStyle = ocean;
+      ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+      // Land + borders
+      if (world) {
+        for (const rings of world) {
+          const fill = new Path2D();
+          const strokes = [];
+          let drew = false;
+          for (const ring of rings) {
+            const clipped = clipFront(ring);
+            const n = clipped.length;
+            if (n < 3) continue;
+            drew = true;
+            const S = clipped.map((q) => ({
+              X: q.X, Y: q.Y, limb: q.limb, sx: cx + R * q.X, sy: cy - R * q.Y,
+            }));
+            fill.moveTo(S[0].sx, S[0].sy);
+            let run = null;
+            for (let i = 0; i < n; i++) {
+              const a = S[i], b = S[(i + 1) % n];
+              const arc = a.limb && b.limb;
+              if (arc) fillArc(fill, a, b);
+              fill.lineTo(b.sx, b.sy);
+              // stroke coastlines/borders but not the invisible horizon arcs
+              if (arc) { if (run) { strokes.push(run); run = null; } }
+              else {
+                if (!run) { run = new Path2D(); run.moveTo(a.sx, a.sy); }
+                run.lineTo(b.sx, b.sy);
+              }
+            }
+            if (run) strokes.push(run);
+          }
+          if (!drew) continue;
+          ctx.fillStyle = p.land;
+          ctx.fill(fill);
+          ctx.strokeStyle = p.border;
+          ctx.lineWidth = 0.7;
+          ctx.lineJoin = "round";
+          for (const s of strokes) ctx.stroke(s);
+        }
+      }
+
+      // Graticule (every 30°)
+      if (showGrid) {
+        ctx.strokeStyle = p.grat;
+        ctx.lineWidth = 0.6;
+        for (let lonD = -180; lonD < 180; lonD += 30) drawArc(meridian(lonD));
+        for (let latD = -60; latD <= 60; latD += 30) drawArc(parallel(latD));
+      }
+
+      // Sphere shading (lit from upper-left) + specular highlight
+      const shade = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.35, R * 0.2, cx, cy, R * 1.02);
+      shade.addColorStop(0, "rgba(0,0,0,0)");
+      shade.addColorStop(0.72, "rgba(0,0,0,0)");
+      shade.addColorStop(1, p.shade);
+      ctx.fillStyle = shade;
+      ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+      const spec = ctx.createRadialGradient(cx - R * 0.34, cy - R * 0.34, 0, cx - R * 0.34, cy - R * 0.34, R * 0.7);
+      spec.addColorStop(0, p.spec);
+      spec.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = spec;
+      ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+      // Cities
+      hoverCity = null;
+      let best = 14 * 14;
+      for (const c of CITIES) {
+        const q = rot(c.lon, Math.sin(c.lat), Math.cos(c.lat));
+        if (q.Z < 0.02) continue;
+        const sx = cx + R * q.X, sy = cy - R * q.Y;
+        c._sx = sx; c._sy = sy;
+        ctx.beginPath();
+        ctx.fillStyle = p.city;
+        ctx.strokeStyle = p.cityRing;
+        ctx.lineWidth = 1.4;
+        ctx.arc(sx, sy, 2.6, 0, TAU);
+        ctx.fill(); ctx.stroke();
+        if (pointer) {
+          const d = (pointer.x - sx) ** 2 + (pointer.y - sy) ** 2;
+          if (d < best) { best = d; hoverCity = c; }
+        }
+      }
+      ctx.restore();
+
+      // City label (drawn after restore so it isn't clipped)
+      if (hoverCity) {
+        const c = hoverCity;
+        ctx.font = "600 12px Inter, system-ui, sans-serif";
+        const tw = ctx.measureText(c.name).width;
+        let lx = c._sx + 10, ly = c._sy - 10;
+        if (lx + tw + 12 > W) lx = c._sx - tw - 22;
+        ctx.fillStyle = p.cityBg;
+        ctx.strokeStyle = pal().border;
+        roundRect(lx - 6, ly - 13, tw + 12, 20, 6);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = p.cityText;
+        ctx.fillText(c.name, lx, ly + 2);
+      }
+
+      // HUD
+      const lonDeg = (((view.lon / D2R + 180) % 360 + 360) % 360 - 180).toFixed(1);
+      const latDeg = (view.lat / D2R).toFixed(1);
+      hud.textContent = `lat ${latDeg}°  lon ${lonDeg}°  ·  ${view.zoom.toFixed(2)}×`;
+    }
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // Graticule sample generators -> arrays of {lon,sLat,cLat}
+    function meridian(lonD) {
+      const lon = lonD * D2R, a = [];
+      for (let latD = -80; latD <= 80; latD += 4) {
+        const lat = latD * D2R; a.push({ lon, sLat: Math.sin(lat), cLat: Math.cos(lat) });
+      }
+      return a;
+    }
+    function parallel(latD) {
+      const lat = latD * D2R, sLat = Math.sin(lat), cLat = Math.cos(lat), a = [];
+      for (let lonD = -180; lonD <= 180; lonD += 4) a.push({ lon: lonD * D2R, sLat, cLat });
+      return a;
+    }
+    function drawArc(pts) {
+      ctx.beginPath();
+      let pen = false;
+      for (const pt of pts) {
+        const q = rot(pt.lon, pt.sLat, pt.cLat);
+        if (q.Z < 0) { pen = false; continue; }
+        const sx = cx + R * q.X, sy = cy - R * q.Y;
+        if (!pen) { ctx.moveTo(sx, sy); pen = true; } else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+    }
+
+    // ---- Animation loop ----
+    function tick() {
+      if (anim) {
+        anim.t = Math.min(1, anim.t + 0.035);
+        const e = 1 - Math.pow(1 - anim.t, 3); // easeOutCubic
+        view.lon = anim.lon0 + shortest(anim.lon0, anim.lon1) * e;
+        view.lat = anim.lat0 + (anim.lat1 - anim.lat0) * e;
+        view.zoom = anim.zoom0 + (anim.zoom1 - anim.zoom0) * e;
+        needsRender = true;
+        if (anim.t >= 1) anim = null;
+      } else {
+        if (!dragging && (Math.abs(momentum.lon) > 1e-5 || Math.abs(momentum.lat) > 1e-5)) {
+          view.lon += momentum.lon; view.lat += momentum.lat;
+          clampLat();
+          momentum.lon *= 0.95; momentum.lat *= 0.95;
+          needsRender = true;
+        } else if (spinning && !dragging) {
+          view.lon += spinSpeed; needsRender = true;
+        }
+      }
+      if (needsRender && W > 0) { render(); needsRender = false; }
+      requestAnimationFrame(tick);
+    }
+    function shortest(a, b) { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; }
+    function clampLat() {
+      const lim = 89 * D2R;
+      if (view.lat > lim) view.lat = lim;
+      if (view.lat < -lim) view.lat = -lim;
+    }
+
+    // ---- Interaction ----
+    canvas.addEventListener("pointerdown", (e) => {
+      dragging = true; anim = null;
+      momentum.lon = 0; momentum.lat = 0;
+      last.x = e.clientX; last.y = e.clientY;
+      canvas.classList.add("grabbing");
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      pointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      if (dragging) {
+        const dx = e.clientX - last.x, dy = e.clientY - last.y;
+        last.x = e.clientX; last.y = e.clientY;
+        const k = 1 / R;
+        view.lon -= dx * k; view.lat += dy * k;
+        clampLat();
+        momentum.lon = -dx * k; momentum.lat = dy * k;
+      }
+      needsRender = true;
+    });
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      canvas.classList.remove("grabbing");
+      if (e && e.pointerId != null && canvas.hasPointerCapture(e.pointerId))
+        canvas.releasePointerCapture(e.pointerId);
+    }
+    canvas.addEventListener("pointerup", endDrag);
+    canvas.addEventListener("pointercancel", endDrag);
+    canvas.addEventListener("pointerleave", () => { pointer = null; needsRender = true; });
+
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      anim = null;
+      view.zoom = clamp(view.zoom * Math.exp(-e.deltaY * 0.0012), 0.6, 8);
+      needsRender = true;
+    }, { passive: false });
+
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+    // ---- Buttons ----
+    const btnSpin = document.getElementById("btn-spin");
+    const btnGrid = document.getElementById("btn-grid");
+    function syncButtons() {
+      btnSpin.classList.toggle("on", spinning);
+      btnGrid.classList.toggle("on", showGrid);
+    }
+    document.getElementById("btn-zoom-in").onclick = () => { anim = null; view.zoom = clamp(view.zoom * 1.35, 0.6, 8); needsRender = true; };
+    document.getElementById("btn-zoom-out").onclick = () => { anim = null; view.zoom = clamp(view.zoom / 1.35, 0.6, 8); needsRender = true; };
+    btnSpin.onclick = () => { spinning = !spinning; syncButtons(); };
+    btnGrid.onclick = () => { showGrid = !showGrid; syncButtons(); needsRender = true; };
+    document.getElementById("btn-reset").onclick = () => flyTo(10 * D2R, 18 * D2R, 1);
+    syncButtons();
+
+    function flyTo(lon, lat, zoom) {
+      anim = { lon0: view.lon, lon1: lon, lat0: view.lat, lat1: lat, zoom0: view.zoom, zoom1: zoom, t: 0 };
+    }
+
+    // Fly-to chips
+    const chips = document.getElementById("fly-chips");
+    FLY.forEach((name) => {
+      const c = CITIES.find((x) => x.name === name);
+      if (!c) return;
+      const b = document.createElement("button");
+      b.className = "fly-btn"; b.textContent = name;
+      b.onclick = () => { spinning = false; syncButtons(); flyTo(c.lon, c.lat, 2.4); };
+      chips.appendChild(b);
+    });
+
+    // Re-render on theme change
+    new MutationObserver(() => { needsRender = true; })
+      .observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+
+    resize();
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>
