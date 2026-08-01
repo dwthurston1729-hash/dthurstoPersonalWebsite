@@ -16,11 +16,13 @@
       --n-genre:  #2f9e77;
       --n-artist: #e0902a;
       --n-place:  #6d5ae0;
+      --n-video:  #e0453f;
     }
     [data-theme="dark"] {
       --n-genre:  #46c093;
       --n-artist: #f0ad48;
       --n-place:  #9585ff;
+      --n-video:  #ff6d63;
     }
 
     .mm-intro { max-width: 760px; color: var(--text-muted); font-size: 1.02rem; margin-bottom: 22px; }
@@ -88,6 +90,7 @@
     .node-genre  circle { fill: var(--n-genre); }
     .node-artist circle { fill: var(--n-artist); }
     .node-place  circle { fill: var(--n-place); }
+    .node-video  circle { fill: var(--n-video); }
     .mm-node.sel circle { stroke: var(--accent); stroke-width: 3.5px; }
     .mm-dim { opacity: 0.1 !important; }
     .mm-dim text { opacity: 0.1 !important; }
@@ -155,10 +158,12 @@
       <h1 class="page-title" style="margin-bottom:16px;">Music Genre Mind Map</h1>
       <p class="mm-intro">
         A living family tree of popular music — the genres, how they descend from and cross-pollinate
-        one another, the <strong>artists</strong> who defined them, and the <strong>countries</strong>
-        where they were born. <strong>Click any node</strong> to read a summary, a deeper explanation,
-        its key artists, and everything it connects to. Drag nodes to rearrange, scroll to zoom, drag
-        the background to pan, and use the filters to isolate genres, artists, or countries.
+        one another, the <strong>artists</strong> who defined them, the <strong>countries</strong>
+        where they were born, and a <strong>YouTube example video</strong> for every genre.
+        <strong>Click any node</strong> to read a summary, a deeper explanation, its key artists, and
+        everything it connects to — including a red video node you can play. Drag nodes to rearrange,
+        scroll to zoom, drag the background to pan, and use the filters to isolate genres, artists,
+        countries, or videos.
       </p>
 
       <div class="mm-toolbar">
@@ -569,13 +574,81 @@
       ["brazil","bossa-nova"],["skorea","kpop"],["puertorico","reggaeton"],["cuba","salsa"],
     ];
 
+    // ---------- Example videos: one signature track per genre ----------
+    // Stored as [song, artist, genreId]; each becomes a red "video" node linked to its
+    // genre, opening a YouTube search that lands on the track (avoids dead video links).
+    const VIDEOS = [
+      ["The Thrill Is Gone", "B.B. King", "blues"],
+      ["Precious Lord, Take My Hand", "Mahalia Jackson", "gospel"],
+      ["Blowin' in the Wind", "Bob Dylan", "folk"],
+      ["The Entertainer", "Scott Joplin", "ragtime"],
+      ["So What", "Miles Davis", "jazz"],
+      ["Ring of Fire", "Johnny Cash", "country"],
+      ["Sing, Sing, Sing", "Benny Goodman", "swing"],
+      ["A Night in Tunisia", "Dizzy Gillespie", "bebop"],
+      ["Foggy Mountain Breakdown", "Flatt & Scruggs", "bluegrass"],
+      ["What'd I Say", "Ray Charles", "rhythm-blues"],
+      ["Respect", "Aretha Franklin", "soul"],
+      ["Sex Machine", "James Brown", "funk"],
+      ["Stayin' Alive", "Bee Gees", "disco"],
+      ["Crazy in Love", "Beyoncé", "rnb-contemp"],
+      ["Johnny B. Goode", "Chuck Berry", "rocknroll"],
+      ["(I Can't Get No) Satisfaction", "The Rolling Stones", "rock"],
+      ["Mr. Tambourine Man", "The Byrds", "folk-rock"],
+      ["Purple Haze", "Jimi Hendrix", "psychedelic"],
+      ["Roundabout", "Yes", "prog-rock"],
+      ["Ziggy Stardust", "David Bowie", "glam-rock"],
+      ["Paranoid", "Black Sabbath", "heavy-metal"],
+      ["Blitzkrieg Bop", "Ramones", "punk"],
+      ["Love Will Tear Us Apart", "Joy Division", "post-punk"],
+      ["Once in a Lifetime", "Talking Heads", "new-wave"],
+      ["Enjoy the Silence", "Depeche Mode", "synthpop"],
+      ["Losing My Religion", "R.E.M.", "alternative"],
+      ["Last Nite", "The Strokes", "indie-rock"],
+      ["Smells Like Teen Spirit", "Nirvana", "grunge"],
+      ["Wonderwall", "Oasis", "britpop"],
+      ["Welcome to the Black Parade", "My Chemical Romance", "emo"],
+      ["The Robots", "Kraftwerk", "electronic"],
+      ["One More Time", "Daft Punk", "house"],
+      ["Strings of Life", "Derrick May", "techno"],
+      ["Inner City Life", "Goldie", "drum-and-bass"],
+      ["Scary Monsters and Nice Sprites", "Skrillex", "dubstep"],
+      ["Levels", "Avicii", "edm"],
+      ["The Message", "Grandmaster Flash & the Furious Five", "hiphop"],
+      ["Nuthin' but a 'G' Thang", "Dr. Dre", "gangsta-rap"],
+      ["Bad and Boujee", "Migos", "trap"],
+      ["Guns of Navarone", "The Skatalites", "ska"],
+      ["No Woman, No Cry", "Bob Marley", "reggae"],
+      ["King Tubby Meets Rockers Uptown", "Augustus Pablo", "dub"],
+      ["Get Busy", "Sean Paul", "dancehall"],
+      ["Gasolina", "Daddy Yankee", "reggaeton"],
+      ["Quimbara", "Celia Cruz", "salsa"],
+      ["The Girl from Ipanema", "Getz / Gilberto", "bossa-nova"],
+      ["Zombie", "Fela Kuti", "afrobeat"],
+      ["Essence", "Wizkid", "afrobeats"],
+      ["Dynamite", "BTS", "kpop"],
+      ["Billie Jean", "Michael Jackson", "pop"],
+    ];
+    (function () {
+      const labelOf = {};
+      N.forEach(n => { labelOf[n.id] = n.label; });
+      VIDEOS.forEach(([song, artist, g]) => {
+        N.push({
+          id: "v_" + g, type: "video", label: song, yt: artist + " " + song,
+          desc: "“" + song + "” by " + artist + " — a defining " + (labelOf[g] || g) + " track. Opens a YouTube search for the video."
+        });
+        L.push(["v_" + g, g]);
+      });
+    })();
+
     const TYPE_META = {
       root:   { label: "Hub",     color: "var(--n-root)" },
       genre:  { label: "Genre",   color: "var(--n-genre)" },
       artist: { label: "Artist",  color: "var(--n-artist)" },
       place:  { label: "Country", color: "var(--n-place)" },
+      video:  { label: "Video",   color: "var(--n-video)" },
     };
-    const RADIUS = { root: 30, genre: 16, artist: 10, place: 15 };
+    const RADIUS = { root: 30, genre: 16, artist: 10, place: 15, video: 9 };
 
     // ---------- Setup ----------
     const svg = document.getElementById("mm-svg");

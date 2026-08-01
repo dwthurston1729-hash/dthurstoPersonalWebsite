@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sleep Science Mind Map · David Thurston</title>
+  <meta name="description" content="An interactive mind map of the science of sleep — how sleep works, why it matters, and the best evidence-based practices — connected to the researchers, landmark studies, books, and talks behind each idea." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz@0,6..72;1,6..72&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=9" />
+  <style>
+    /* ---------- Node type colors ---------- */
+    :root {
+      --n-root:    var(--accent);
+      --n-topic:   #3f7fd6;
+      --n-person:  #e0902a;
+      --n-study:   #6d5ae0;
+      --n-book:    #d24b7a;
+      --n-writing: #1f97a8;
+      --n-watch:   #e0453f;
+    }
+    [data-theme="dark"] {
+      --n-topic:   #5b9be8;
+      --n-person:  #f0ad48;
+      --n-study:   #9585ff;
+      --n-book:    #ef6f9d;
+      --n-writing: #43bccd;
+      --n-watch:   #ff6d63;
+    }
+
+    .mm-intro { max-width: 740px; color: var(--text-muted); font-size: 1.02rem; margin-bottom: 22px; }
+
+    /* Toolbar */
+    .mm-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 16px; }
+    .mm-search {
+      flex: 1 1 220px; min-width: 180px; max-width: 320px;
+      background: var(--card); color: var(--text);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 9px 16px; font: inherit; font-size: 0.9rem; transition: border-color 0.15s ease;
+    }
+    .mm-search:focus { outline: none; border-color: var(--accent); }
+    .mm-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mm-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.2px;
+      padding: 6px 12px; border-radius: 999px; cursor: pointer; user-select: none;
+      border: 1px solid var(--border); background: var(--card); color: var(--text-muted);
+      transition: opacity 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .mm-chip .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+    .mm-chip.off { opacity: 0.4; }
+    .mm-chip:hover { border-color: var(--accent); }
+    .mm-btn {
+      font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      padding: 7px 14px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .mm-btn:hover { border-color: var(--accent); }
+    .mm-btn:active { transform: scale(0.96); }
+
+    /* Layout */
+    .mm-layout { display: grid; grid-template-columns: 1fr 350px; gap: 20px; align-items: stretch; }
+    @media (max-width: 880px) { .mm-layout { grid-template-columns: 1fr; } }
+
+    .mm-canvas-wrap {
+      position: relative; background: var(--bg-alt);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; height: 760px; box-shadow: var(--shadow);
+    }
+    @media (max-width: 880px) { .mm-canvas-wrap { height: 540px; } }
+    #mm-svg { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+    #mm-svg.panning { cursor: grabbing; }
+
+    .mm-hint {
+      position: absolute; left: 12px; bottom: 10px; font-size: 0.72rem; color: var(--text-muted);
+      background: color-mix(in srgb, var(--bg) 78%, transparent); padding: 4px 10px; border-radius: 999px; pointer-events: none;
+    }
+    .mm-count {
+      position: absolute; right: 12px; top: 10px; font-size: 0.72rem; color: var(--text-muted);
+      background: color-mix(in srgb, var(--bg) 78%, transparent); padding: 4px 10px; border-radius: 999px; pointer-events: none;
+    }
+
+    /* Graph elements */
+    .mm-link { stroke: var(--border); stroke-width: 1.3px; transition: stroke 0.2s ease, opacity 0.2s ease; }
+    .mm-node { cursor: pointer; }
+    .mm-node circle { stroke: var(--bg-alt); stroke-width: 2.5px; transition: opacity 0.2s ease; }
+    .mm-node text {
+      font-family: "Inter", sans-serif; fill: var(--text);
+      paint-order: stroke; stroke: var(--bg-alt); stroke-width: 3px; stroke-linejoin: round;
+      pointer-events: none; transition: opacity 0.2s ease;
+    }
+    .node-root   circle { fill: var(--n-root); }
+    .node-topic  circle { fill: var(--n-topic); }
+    .node-person circle { fill: var(--n-person); }
+    .node-study  circle { fill: var(--n-study); }
+    .node-book   circle { fill: var(--n-book); }
+    .node-writing circle { fill: var(--n-writing); }
+    .node-watch  circle { fill: var(--n-watch); }
+    .mm-node.sel circle { stroke: var(--accent); stroke-width: 3.5px; }
+    .mm-dim { opacity: 0.1 !important; }
+    .mm-dim text { opacity: 0.1 !important; }
+
+    /* Detail panel */
+    .mm-panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 13px; max-height: 760px; overflow-y: auto;
+    }
+    @media (max-width: 880px) { .mm-panel { max-height: none; } }
+    .mm-panel .p-badge {
+      align-self: flex-start; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.5px;
+      text-transform: uppercase; padding: 4px 11px; border-radius: 999px; color: #fff;
+    }
+    .mm-panel h4 { font-family: var(--serif); font-size: 1.35rem; line-height: 1.25; font-weight: 600; }
+    .mm-panel .p-desc { color: var(--text); font-size: 0.95rem; line-height: 1.6; }
+    .mm-panel .p-detail { color: var(--text-muted); font-size: 0.9rem; line-height: 1.65; }
+    .mm-panel .p-facts { list-style: none; display: flex; flex-direction: column; gap: 7px; margin: 2px 0; }
+    .mm-panel .p-facts li {
+      font-size: 0.84rem; line-height: 1.45; color: var(--text-muted);
+      padding-left: 15px; position: relative;
+    }
+    .mm-panel .p-facts li::before { content: ""; position: absolute; left: 0; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    .mm-panel .p-facts li b { color: var(--text); font-weight: 600; }
+    .mm-panel blockquote {
+      margin: 2px 0; padding: 10px 16px; border-left: 3px solid var(--accent);
+      background: var(--accent-soft); border-radius: 0 8px 8px 0;
+      font-family: var(--serif); font-size: 0.96rem; line-height: 1.55; color: var(--text);
+    }
+    .mm-panel blockquote cite {
+      display: block; margin-top: 8px; font-family: "Inter", sans-serif;
+      font-style: normal; font-size: 0.76rem; color: var(--text-muted); font-weight: 500;
+    }
+    .p-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mm-panel .p-open {
+      font-size: 0.82rem; font-weight: 600; padding: 8px 15px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .mm-panel .p-open:hover { opacity: 1; background: var(--accent); color: #fff; }
+    .mm-panel .p-wiki {
+      font-size: 0.82rem; font-weight: 600; padding: 8px 15px; border-radius: 999px;
+      background: var(--bg-alt); color: var(--text); border: 1px solid var(--border);
+    }
+    .mm-panel .p-wiki:hover { opacity: 1; border-color: var(--accent); color: var(--accent); }
+    .p-links-label {
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--text-muted); font-weight: 700; margin-top: 4px;
+    }
+    .p-neighbors { display: flex; flex-wrap: wrap; gap: 7px; }
+    .p-neighbors button {
+      font: inherit; font-size: 0.78rem; cursor: pointer;
+      padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg-alt); color: var(--text);
+      display: inline-flex; align-items: center; gap: 6px; transition: border-color 0.15s ease;
+    }
+    .p-neighbors button:hover { border-color: var(--accent); }
+    .p-neighbors button .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+    .mm-panel .p-empty { color: var(--text-muted); font-size: 0.92rem; line-height: 1.6; }
+
+    .mm-footnote { color: var(--text-muted); font-size: 0.8rem; margin-top: 22px; line-height: 1.6; }
+    .mm-footnote a { font-weight: 500; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav container">
+      <a href="index.html" class="brand">DT</a>
+      <div class="nav-links">
+        <a href="index.html">About Me</a>
+        <a href="favorites.html">My Favorite Things</a>
+        <a href="music.html">Music</a>
+        <a href="projects.html" class="active">Projects</a>
+        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="section container">
+      <h1 class="page-title" style="margin-bottom:18px;">Sleep Science Mind Map</h1>
+      <p class="mm-intro">
+        An interactive map of how sleep actually works — the biology that governs it, why it matters
+        for the brain and body, and the best evidence-based practices for sleeping well — connected to
+        the researchers who built the field and the landmark studies, books, and talks behind each idea.
+        <strong>Click any node</strong> to read a summary, a deeper explanation, quick facts, source
+        excerpts, and (where one exists) a Wikipedia link. Drag nodes to rearrange, scroll to zoom,
+        and drag the background to pan.
+      </p>
+
+      <div class="mm-toolbar">
+        <input id="mm-search" class="mm-search" type="search" placeholder="Search nodes…" aria-label="Search the mind map" />
+        <div class="mm-filters" id="mm-filters"></div>
+        <button id="mm-reset" class="mm-btn" type="button">Reset view</button>
+      </div>
+
+      <div class="mm-layout">
+        <div class="mm-canvas-wrap">
+          <svg id="mm-svg" role="img" aria-label="Interactive sleep science mind map"></svg>
+          <div class="mm-count" id="mm-count"></div>
+          <div class="mm-hint">Drag · scroll to zoom · click a node</div>
+        </div>
+        <aside class="mm-panel" id="mm-panel">
+          <p class="p-empty">Select a node to see a summary, a deeper explanation, quick facts,
+            source excerpts, and connections. Start with the blue hub in the center, or a topic
+            around it — or use the filters to isolate people, studies, books, or talks.</p>
+        </aside>
+      </div>
+
+      <p class="mm-footnote">
+        Studies link to their DOI (permanent); books link to a web search or official page; every node
+        with a Wikipedia article links to it. This map is a personal learning tool,
+        <strong>not medical advice</strong> — if you have a persistent sleep problem (chronic insomnia,
+        loud snoring or gasping, unrefreshing sleep), see a clinician. Duration guidance follows the
+        <a href="https://doi.org/10.5665/sleep.4716" target="_blank" rel="noopener">American Academy of Sleep Medicine &amp; Sleep Research Society consensus, <em>Sleep</em> (2015)</a>:
+        adults should get at least 7 hours per night.
+      </p>
+    </section>
+  </main>
+
+  <script src="script.js?v=9"></script>
+  <script>
+  /* ============================================================
+     Sleep Science Mind Map — self-contained force-directed graph
+     types: root | topic | person | study | book | writing | watch
+     node fields: id, type, label, desc, detail?, facts[]?, quote{text,cite}?, url?, wiki?, badge?
+     ============================================================ */
+  (function () {
+    const WIKI = "https://en.wikipedia.org/wiki/";
+    const N = [
+      { id: "root", type: "root", label: "The Science of Sleep",
+        desc: "Sleep is a reversible, tightly regulated state the brain actively generates every night — not a passive shutdown — and it is essential for memory, mood, metabolism, immunity, and long-term brain health.",
+        detail: "Sleep is governed by two forces working together: a homeostatic 'sleep pressure' that builds the longer you're awake, and a ~24-hour circadian clock that decides when that pressure gets released. Across the night the brain cycles through distinct stages, each doing different work — clearing metabolic waste, consolidating memories, regulating emotion and hormones. The practical upshot is that both how much and how regularly you sleep are among the most powerful, and most modifiable, levers on health.",
+        facts: [ "Two controllers: sleep pressure (Process S) + circadian clock (Process C)",
+                 "Adults need 7+ hours; most stages repeat in ~90-minute cycles",
+                 "Not optional: touches memory, metabolism, immunity, and mood" ],
+        wiki: WIKI + "Sleep" },
+
+      /* ==================== TOPICS ==================== */
+      { id: "t_architecture", type: "topic", label: "Sleep Architecture & Stages",
+        desc: "The night is built from repeating ~90-minute cycles of light sleep, deep slow-wave sleep, and REM.",
+        detail: "Sleep isn't uniform. It moves through NREM stages 1–3 (from drowsy to deep slow-wave sleep) and REM (rapid eye movement, when most vivid dreaming occurs). Early in the night deep NREM dominates — the restorative, waste-clearing, physically repairing sleep; later cycles are richer in REM, which supports emotional processing and creative memory integration. Waking briefly between cycles is normal. Cutting sleep short preferentially robs you of late-night REM.",
+        facts: [ "Stages: NREM 1, NREM 2, NREM 3 (deep/slow-wave), and REM",
+                 "One full cycle ≈ 90 minutes; ~4–6 cycles per night",
+                 "Deep sleep loads the first half of the night; REM the second",
+                 "Measured with polysomnography (EEG, EOG, EMG)" ],
+        wiki: WIKI + "Sleep_cycle" },
+      { id: "t_circadian", type: "topic", label: "Circadian Rhythm",
+        desc: "A ~24-hour internal clock, set by light, that times when you feel sleepy and alert.",
+        detail: "A master clock in the brain's suprachiasmatic nucleus (SCN) keeps roughly 24-hour time and synchronizes clocks in nearly every tissue. Light is its dominant 'zeitgeber' (time-giver): morning light advances the clock and anchors it, evening light delays it. When behavior fights the clock — shift work, jet lag, social jet lag — sleep, mood, and metabolism all suffer. Keeping light, meals, and sleep timing regular is the foundation of good sleep.",
+        facts: [ "Master clock: the suprachiasmatic nucleus (SCN)",
+                 "Primary time-setter: light hitting the retina",
+                 "Misalignment: jet lag, shift work, 'social jet lag'",
+                 "2017 Nobel Prize: the molecular clockwork of circadian rhythms" ],
+        wiki: WIKI + "Circadian_rhythm" },
+      { id: "t_twoprocess", type: "topic", label: "Sleep Pressure & Adenosine",
+        desc: "The longer you're awake, the more 'sleep pressure' builds — carried in part by adenosine.",
+        detail: "Borbély's two-process model explains sleep timing as the interplay of Process S (a homeostatic sleep drive that rises during waking and dissipates during sleep) and Process C (the circadian clock). A key molecular signal of Process S is adenosine, which accumulates in the brain during waking and promotes sleepiness. Caffeine works precisely by blocking adenosine receptors — masking, not erasing, the underlying pressure, which is why sleep debt catches up.",
+        facts: [ "Framework: Borbély's two-process model (1982)",
+                 "Process S: homeostatic sleep pressure, builds while awake",
+                 "Molecular signal: adenosine accumulation in the brain",
+                 "Caffeine blocks adenosine — it hides sleepiness, doesn't remove it" ],
+        wiki: WIKI + "Adenosine" },
+      { id: "t_light", type: "topic", label: "Light, Melatonin & Screens",
+        desc: "Light is the master signal for the clock; evening light suppresses melatonin and delays sleep.",
+        detail: "Specialized retinal cells (containing melanopsin) are most sensitive to blue-wavelength light and report 'daytime' to the clock. Bright morning light strengthens the rhythm and improves alertness; bright evening light — including phones, tablets, and overhead lighting — suppresses melatonin, the hormone that signals biological night, and pushes sleep later. The practical protocol: get light early, dim it late.",
+        facts: [ "Sensor: melanopsin retinal ganglion cells (blue-light sensitive)",
+                 "Melatonin = the 'darkness hormone,' a timing signal (not a sedative)",
+                 "Do: bright light soon after waking",
+                 "Avoid: bright/blue light in the hour or two before bed" ],
+        wiki: WIKI + "Melatonin" },
+      { id: "t_glymphatic", type: "topic", label: "Glymphatic Clearance",
+        desc: "During sleep the brain flushes out metabolic waste, including proteins tied to dementia.",
+        detail: "The glymphatic system is the brain's waste-clearance plumbing. During deep NREM sleep the space between brain cells expands and cerebrospinal fluid flushes through, washing out byproducts of waking metabolism — including beta-amyloid, a protein that aggregates in Alzheimer's disease. This is a leading mechanistic reason chronic short sleep is linked to worse long-term brain health.",
+        facts: [ "Discovered/named ~2012–2013 (Nedergaard lab)",
+                 "Most active during deep, slow-wave sleep",
+                 "Clears beta-amyloid and other metabolic waste",
+                 "Links poor sleep to neurodegeneration risk" ],
+        wiki: WIKI + "Glymphatic_system" },
+      { id: "t_memory", type: "topic", label: "Memory Consolidation",
+        desc: "Sleep converts fragile new memories into stable long-term ones — and integrates them.",
+        detail: "Sleep after learning is when the brain replays and stabilizes what it took in. Slow-wave sleep supports declarative (fact-based) memory, with hippocampal 'replay' transferring memories to the cortex; REM helps integrate them, weave associations, and process emotional content. This is why an all-nighter is counterproductive: you both encode worse beforehand and consolidate worse afterward.",
+        facts: [ "Deep NREM: consolidates facts and skills (hippocampal replay)",
+                 "REM: integrates memories and processes emotion",
+                 "Sleep before learning primes the brain to encode",
+                 "Even a nap can measurably boost retention" ],
+        wiki: WIKI + "Memory_consolidation" },
+      { id: "t_dreams", type: "topic", label: "Dreams & REM",
+        desc: "REM sleep pairs vivid dreaming with a paralyzed body and a brain nearly as active as waking.",
+        detail: "In REM sleep the brain is highly active, the eyes dart, and skeletal muscles are actively paralyzed (atonia) so you don't act out dreams. REM is thought to support emotional regulation, creativity, and the integration of memories — one theory casts it as 'overnight therapy' that softens the emotional charge of experiences. Alcohol, cannabis, and many antidepressants suppress REM.",
+        facts: [ "Discovered in 1953 (Aserinsky & Kleitman)",
+                 "Body is paralyzed (atonia); brain is highly active",
+                 "Roles: emotional processing, creativity, memory integration",
+                 "REM concentrates in the second half of the night" ],
+        wiki: WIKI + "Rapid_eye_movement_sleep" },
+      { id: "t_hygiene", type: "topic", label: "Sleep Hygiene",
+        desc: "The everyday habits and environment that make good sleep more likely.",
+        detail: "Sleep hygiene is the set of controllable behaviors that support the two-process system: a consistent sleep–wake schedule (even on weekends), a cool, dark, quiet bedroom, morning light and evening dimness, limiting caffeine and alcohol, and a wind-down routine. It's necessary but not always sufficient — for entrenched insomnia, CBT-I is the evidence-based treatment. Think of hygiene as removing the obstacles to sleep rather than forcing it.",
+        facts: [ "Anchor: keep a consistent wake time, 7 days a week",
+                 "Environment: cool, dark, quiet, screen-free bed",
+                 "Timing: caffeine early, alcohol minimal, light managed",
+                 "For chronic insomnia, hygiene alone usually isn't enough — see CBT-I" ],
+        wiki: WIKI + "Sleep_hygiene" },
+      { id: "t_cbti", type: "topic", label: "CBT-I (Insomnia Therapy)",
+        desc: "Cognitive Behavioral Therapy for Insomnia — the recommended first-line treatment, ahead of pills.",
+        detail: "CBT-I is a short, structured program that treats chronic insomnia by rebuilding the brain's association between bed and sleep. Its core tools are stimulus control (bed is for sleep only; get up if you can't sleep), sleep restriction (temporarily compressing time in bed to rebuild sleep pressure and efficiency), cognitive work on sleep-related anxiety, and relaxation. Guidelines recommend it before sleeping pills because its benefits last after treatment ends.",
+        facts: [ "First-line treatment for chronic insomnia (over medication)",
+                 "Tools: stimulus control, sleep restriction, cognitive therapy",
+                 "Durable: gains persist after the program ends",
+                 "Available digitally (e.g. Sleepio) as well as in person" ],
+        wiki: WIKI + "Cognitive_behavioral_therapy_for_insomnia" },
+      { id: "t_caffeine", type: "topic", label: "Caffeine",
+        desc: "The world's most popular stimulant blocks adenosine — and lingers longer than people think.",
+        detail: "Caffeine promotes alertness by blocking adenosine receptors, temporarily masking sleep pressure. But it has a half-life of roughly 5–6 hours (and a 'quarter-life' of ~10–12), so an afternoon coffee can still be circulating at bedtime, reducing deep sleep even if you fall asleep fine. When it wears off, the built-up adenosine hits at once — the caffeine 'crash.' The common advice: cut off caffeine 8–10 hours before bed.",
+        facts: [ "Mechanism: adenosine-receptor antagonist",
+                 "Half-life ≈ 5–6 hours; effects linger into the night",
+                 "Can reduce deep sleep even when sleep onset feels normal",
+                 "Rule of thumb: last cup by early afternoon" ],
+        wiki: WIKI + "Caffeine" },
+      { id: "t_alcohol", type: "topic", label: "Alcohol & Sleep",
+        desc: "A nightcap is a sedative, not a sleep aid — it fragments sleep and suppresses REM.",
+        detail: "Alcohol can shorten the time to fall asleep, which is why it feels like it helps. But it is a sedative rather than a sleep-inducer: as it metabolizes it fragments sleep in the second half of the night, suppresses REM, worsens snoring and apnea, and blunts the restorative quality of sleep. The result is more awakenings and less refreshing rest, even after a 'full night.'",
+        facts: [ "Sedation ≠ natural sleep",
+                 "Suppresses REM and fragments the second half of the night",
+                 "Worsens snoring and obstructive sleep apnea",
+                 "Leaves sleep less restorative even at normal duration" ],
+        wiki: WIKI + "Alcohol_and_sleep" },
+      { id: "t_temperature", type: "topic", label: "Temperature Regulation",
+        desc: "A drop in core body temperature helps trigger sleep — a cool room helps you get there.",
+        detail: "Sleep onset is tied to a fall in core body temperature, and the body sheds heat through the hands and feet to make it happen. That's why a cool bedroom (often cited around 18 °C / 65 °F) helps, and why a warm bath or shower an hour before bed can paradoxically aid sleep — it draws blood to the skin and accelerates the cool-down afterward. Overheating is a common, fixable cause of restless nights.",
+        facts: [ "Sleep onset follows a drop in core body temperature",
+                 "Cool bedroom (~18 °C / 65 °F) is commonly recommended",
+                 "A warm bath ~1 hr before bed speeds the cool-down",
+                 "Heat, in body or room, fragments sleep" ],
+        wiki: WIKI + "Thermoregulation" },
+      { id: "t_chronotype", type: "topic", label: "Chronotypes",
+        desc: "'Morning larks' and 'night owls' are real, largely genetic differences in clock timing.",
+        detail: "Your chronotype — the time your body prefers to sleep and be alert — sits on a spectrum from strong morning types to strong evening types, is substantially heritable, and shifts across the lifespan (teenagers skew late; older adults earlier). Fighting your chronotype produces 'social jet lag,' the chronic mismatch between biological and social clocks that's linked to worse health. Where possible, aligning schedule to chronotype beats brute-forcing it.",
+        facts: [ "Spectrum: morning types ↔ evening types (largely genetic)",
+                 "Shifts with age: teens run late, older adults earlier",
+                 "'Social jet lag' = clock vs. alarm-clock mismatch",
+                 "Teen biology is a case for later school start times" ],
+        wiki: WIKI + "Chronotype" },
+      { id: "t_metabolism", type: "topic", label: "Sleep, Weight & Metabolism",
+        desc: "Short sleep disrupts appetite hormones and glucose handling, nudging toward weight gain.",
+        detail: "Even a few nights of restricted sleep measurably impairs metabolism: it lowers leptin (satiety) and raises ghrelin (hunger), increases appetite for calorie-dense food, and reduces insulin sensitivity toward a pre-diabetic pattern. Landmark studies by Van Cauter and colleagues showed sleep debt shifts hormones and glucose tolerance in young, healthy people — helping explain the epidemiological link between chronic short sleep and obesity and type 2 diabetes.",
+        facts: [ "Raises ghrelin (hunger), lowers leptin (fullness)",
+                 "Reduces insulin sensitivity after just days of short sleep",
+                 "Linked to obesity and type 2 diabetes risk",
+                 "Pioneering work: Eve Van Cauter" ] },
+      { id: "t_immune", type: "topic", label: "Sleep & Immune Function",
+        desc: "Sleep tunes the immune system — and short sleep measurably raises infection risk.",
+        detail: "Sleep and immunity are two-way: infection makes you sleepy, and sleep in turn supports immune defense, including the response to vaccines and the consolidation of immune 'memory.' In a controlled study, people sleeping under 6 hours were far more likely to catch a cold after direct viral exposure than those sleeping 7+. Chronic short sleep also promotes low-grade inflammation implicated in many diseases.",
+        facts: [ "Bi-directional: infection drives sleep; sleep aids defense",
+                 "<6 hr sleep → sharply higher odds of catching a cold (Prather 2015)",
+                 "Sleep improves vaccine response",
+                 "Chronic short sleep → chronic low-grade inflammation" ] },
+      { id: "t_deprivation", type: "topic", label: "Sleep Deprivation",
+        desc: "Lost sleep degrades attention, mood, and judgment — and the deficits accumulate silently.",
+        detail: "Sleep loss impairs vigilance, reaction time, learning, emotional regulation, and decision-making, and drowsy driving rivals drunk driving for crash risk. Crucially, deficits from chronic mild restriction (e.g. 6 hours a night) build up while subjective sleepiness plateaus — so people underestimate how impaired they are. In extreme animal experiments, total sleep deprivation is ultimately fatal, underscoring that sleep is not optional.",
+        facts: [ "Hits attention, memory, mood, and judgment",
+                 "Chronic restriction accumulates — but self-rated sleepiness doesn't",
+                 "Drowsy driving is comparable to drunk driving",
+                 "In rats, total sleep deprivation is eventually fatal" ],
+        wiki: WIKI + "Sleep_deprivation" },
+      { id: "t_naps", type: "topic", label: "Napping",
+        desc: "A short nap can restore alertness; timed and sized right, it needn't wreck the night.",
+        detail: "Naps can recover alertness, mood, and learning, and even benefit memory much as a night of sleep does. The trade-offs are timing and length: a short 'power nap' (~10–20 min) boosts alertness without much grogginess, while longer naps risk 'sleep inertia' from waking out of deep sleep and can steal from that night's sleep pressure. Nap early (early afternoon), and keep it short — unless you're genuinely sleep-deprived and recovering.",
+        facts: [ "Short nap (~10–20 min): alertness with little grogginess",
+                 "Long/late naps: risk sleep inertia and worse night sleep",
+                 "A nap can consolidate memory like overnight sleep",
+                 "Best window: early afternoon" ],
+        wiki: WIKI + "Nap" },
+      { id: "t_apnea", type: "topic", label: "Sleep Apnea & Disorders",
+        desc: "Common, treatable disorders — chiefly sleep apnea — silently sabotage sleep and health.",
+        detail: "Obstructive sleep apnea (OSA), in which the airway repeatedly collapses during sleep, is common and often undiagnosed; it causes loud snoring, gasping, and dozens-to-hundreds of micro-awakenings a night, driving daytime sleepiness and raising cardiovascular risk. It's highly treatable — most often with CPAP. Other disorders on this map's periphery include insomnia, restless legs syndrome, and narcolepsy. Loud snoring plus daytime exhaustion warrants a medical evaluation.",
+        facts: [ "OSA: airway collapses repeatedly → fragmented sleep",
+                 "Signs: loud snoring, gasping, daytime sleepiness",
+                 "Raises cardiovascular and metabolic risk",
+                 "Very treatable — commonly with CPAP; get evaluated" ],
+        wiki: WIKI + "Sleep_apnea" },
+      { id: "t_exercise", type: "topic", label: "Exercise & Sleep",
+        desc: "Regular physical activity deepens and stabilizes sleep — with a two-way payoff.",
+        detail: "Regular exercise helps people fall asleep faster, increases deep slow-wave sleep, and improves sleep quality and insomnia symptoms; the relationship is bidirectional, since better sleep also improves next-day exercise capacity. Timing is mostly individual — vigorous exercise very close to bedtime can be alerting for some, but for most, daytime or early-evening activity is a reliable sleep aid. Outdoor exercise adds a light-exposure bonus for the clock.",
+        facts: [ "Improves sleep onset, depth (slow-wave), and quality",
+                 "Bidirectional: good sleep also improves training",
+                 "Late intense exercise may be alerting for some",
+                 "Outdoors = exercise + circadian light exposure" ],
+        wiki: WIKI + "Physical_exercise" },
+
+      /* ==================== PEOPLE ==================== */
+      { id: "p_walker", type: "person", label: "Matthew Walker",
+        url: "https://www.sleepdiplomat.com/", wiki: WIKI + "Matthew_Walker_(scientist)",
+        desc: "Berkeley neuroscientist and the field's most prominent public voice on sleep.",
+        detail: "Director of UC Berkeley's Center for Human Sleep Science, Walker studies sleep's role in memory, learning, and emotional and brain health. His bestseller Why We Sleep brought the science to a mass audience, though a few of its specific claims have drawn academic scrutiny — a reminder to weigh popular syntheses against the primary literature.",
+        facts: [ "Role: Professor, UC Berkeley; Center for Human Sleep Science",
+                 "Known for: sleep, memory, and emotional-brain research",
+                 "Book: Why We Sleep (2017) · Podcast/host and TED speaker" ] },
+      { id: "p_kleitman", type: "person", label: "Nathaniel Kleitman",
+        wiki: WIKI + "Nathaniel_Kleitman",
+        desc: "The 'father of modern sleep research,' who co-discovered REM sleep.",
+        detail: "Kleitman founded the world's first dedicated sleep laboratory at the University of Chicago and, with his student Eugene Aserinsky, discovered REM sleep in 1953 — the finding that overturned the idea of sleep as a uniform, passive state. His work laid the foundation for the entire field, including the basic-rest-activity-cycle concept.",
+        facts: [ "Founded the first sleep laboratory (University of Chicago)",
+                 "Co-discovered REM sleep (1953)",
+                 "Book: Sleep and Wakefulness (1939)" ] },
+      { id: "p_aserinsky", type: "person", label: "Eugene Aserinsky",
+        wiki: WIKI + "Eugene_Aserinsky",
+        desc: "Graduate student who first observed rapid eye movements during sleep.",
+        detail: "While a doctoral student in Kleitman's lab, Aserinsky noticed periodic bursts of eye movement in sleeping subjects and linked them to an active, dreaming brain state — the discovery of REM sleep, published with Kleitman in Science in 1953. It's one of the most consequential accidental-observation stories in neuroscience.",
+        facts: [ "Discovery: rapid eye movements in sleep (with Kleitman, 1953)",
+                 "Showed sleep contains an active, distinct brain state",
+                 "Launched the experimental study of dreaming" ] },
+      { id: "p_dement", type: "person", label: "William Dement",
+        wiki: WIKI + "William_C._Dement",
+        desc: "Founder of sleep medicine as a clinical field and of the first sleep disorders clinic.",
+        detail: "A student in Kleitman's lab during the REM discovery, Dement went on to establish sleep medicine as a discipline — founding the Stanford sleep clinic, helping define sleep disorders like narcolepsy and sleep apnea, coining 'sleep debt,' and championing public awareness of drowsy driving. His course and textbook trained generations of sleep scientists.",
+        facts: [ "Founded the first sleep disorders clinic (Stanford)",
+                 "Helped establish sleep medicine as a field",
+                 "Popularized the concept of 'sleep debt'",
+                 "Book: The Promise of Sleep (1999)" ] },
+      { id: "p_czeisler", type: "person", label: "Charles Czeisler",
+        wiki: WIKI + "Charles_Czeisler",
+        desc: "Harvard physician-scientist and a leading authority on circadian rhythms and light.",
+        detail: "Czeisler's research established how light resets the human circadian clock and how misalignment — in shift workers, doctors on long shifts, and jet-lagged travelers — degrades safety and health. His work drove policy changes limiting resident physician work hours and shaped modern understanding of light as a clock-setting drug.",
+        facts: [ "Role: Professor of Sleep Medicine, Harvard Medical School",
+                 "Known for: light, the human circadian clock, and shift work",
+                 "Impact: reforms to medical-resident work-hour limits" ] },
+      { id: "p_nedergaard", type: "person", label: "Maiken Nedergaard",
+        wiki: WIKI + "Maiken_Nedergaard",
+        desc: "Neuroscientist who discovered the glymphatic system and its activation during sleep.",
+        detail: "Nedergaard's lab identified the glymphatic system — the brain's fluid-based waste-clearance network — and showed that it ramps up during sleep, when the space between brain cells widens to flush out metabolic byproducts including beta-amyloid. It's one of the most compelling mechanistic answers to 'what is sleep for?'",
+        facts: [ "Discovered the glymphatic system (with colleagues)",
+                 "Showed brain waste clearance surges during sleep (2013)",
+                 "Role: University of Rochester / University of Copenhagen" ] },
+      { id: "p_panda", type: "person", label: "Satchin Panda",
+        url: "https://www.salk.edu/scientist/satchidananda-panda/", wiki: WIKI + "Satchidananda_Panda",
+        desc: "Salk circadian biologist known for time-restricted eating and the body's peripheral clocks.",
+        detail: "Panda studies how circadian rhythms govern metabolism and how the timing of light and food — not just their content — shapes health. His work popularized time-restricted eating (confining food to a consistent daytime window) as a way to align behavior with the body clock and improve metabolic health and sleep.",
+        facts: [ "Role: Professor, Salk Institute",
+                 "Known for: circadian control of metabolism; time-restricted eating",
+                 "Book: The Circadian Code (2018)" ] },
+      { id: "p_foster", type: "person", label: "Russell Foster",
+        wiki: WIKI + "Russell_Foster_(scientist)",
+        desc: "Oxford neuroscientist who co-discovered the eye's non-visual light sensors.",
+        detail: "Foster's work revealed that the eye contains a third class of photoreceptor — melanopsin-containing retinal ganglion cells — dedicated not to vision but to setting the circadian clock. This explained how light entrains our rhythms and why light quality and timing matter so much for sleep. A leading science communicator on circadian neuroscience.",
+        facts: [ "Role: Professor of Circadian Neuroscience, University of Oxford",
+                 "Co-discovered non-visual (melanopsin) light detection in the eye",
+                 "Popular TED talk on why we sleep",
+                 "Book: Life Time (2022)" ] },
+      { id: "p_stickgold", type: "person", label: "Robert Stickgold",
+        desc: "Harvard sleep researcher and a leading figure on sleep-dependent memory and dreaming.",
+        url: "https://www.google.com/search?q=Robert+Stickgold+sleep+memory+Harvard",
+        detail: "Stickgold's experiments helped establish that sleep — including naps — actively consolidates and reorganizes memory, and he has advanced the science of why and how we dream. His work with Matthew Walker and others is central to the modern view of sleep as the brain's overnight information-processing shift.",
+        facts: [ "Role: Professor of Psychiatry, Harvard Medical School",
+                 "Known for: sleep-dependent memory consolidation; dream science",
+                 "Book: When Brains Dream (2021, with Antonio Zadra)" ] },
+      { id: "p_huberman", type: "person", label: "Andrew Huberman",
+        url: "https://www.hubermanlab.com/", wiki: WIKI + "Andrew_Huberman",
+        desc: "Stanford neuroscientist who popularized practical light-and-behavior sleep protocols.",
+        detail: "A vision and circadian neuroscientist at Stanford, Huberman reaches a huge audience through the Huberman Lab podcast, where he translates circadian science into concrete daily 'protocols' — morning sunlight, evening light management, temperature, caffeine timing — for better sleep and alertness. Popular and actionable, though best cross-checked against primary research.",
+        facts: [ "Role: Professor, Stanford School of Medicine",
+                 "Known for: translating light/circadian science into daily protocols",
+                 "Platform: the Huberman Lab podcast" ] },
+      { id: "p_espie", type: "person", label: "Colin Espie",
+        url: "https://www.google.com/search?q=Colin+Espie+CBT-I+Oxford+Sleepio",
+        desc: "Oxford sleep-medicine professor and a pioneer of digital CBT-I.",
+        detail: "Espie is a leading clinical authority on insomnia and its cognitive-behavioral treatment. He co-founded Sleepio, one of the first evidence-based digital CBT-I programs, helping scale the first-line insomnia therapy beyond the small number of trained therapists — a template for delivering behavioral sleep medicine at population scale.",
+        facts: [ "Role: Professor of Sleep Medicine, University of Oxford",
+                 "Known for: CBT-I research and digital delivery",
+                 "Co-founded: Sleepio (digital CBT-I)" ] },
+      { id: "p_borbely", type: "person", label: "Alexander Borbély",
+        wiki: WIKI + "Alexander_Borbély",
+        desc: "Swiss researcher who formulated the two-process model of sleep regulation.",
+        detail: "Borbély proposed the two-process model in 1982, framing sleep timing and intensity as the interaction of a homeostatic sleep drive (Process S) and the circadian clock (Process C). It remains the dominant conceptual framework in sleep science and underpins how researchers reason about sleep pressure, deep-sleep rebound, and sleep loss.",
+        facts: [ "Framework: the two-process model of sleep regulation (1982)",
+                 "Role: University of Zurich pharmacologist/sleep researcher",
+                 "Book: Secrets of Sleep (1984)" ] },
+      { id: "p_roenneberg", type: "person", label: "Till Roenneberg",
+        desc: "Chronobiologist who coined 'social jet lag' and mapped human chronotypes at scale.",
+        url: "https://www.google.com/search?q=Till+Roenneberg+chronotype+social+jetlag",
+        detail: "Roenneberg used large-scale surveys (the Munich ChronoType Questionnaire) to show how widely human chronotypes vary and how modern schedules force a chronic mismatch — 'social jet lag' — between our biological and social clocks, with measurable health costs. His work reframed 'larks vs. owls' as a public-health issue.",
+        facts: [ "Coined: 'social jet lag'",
+                 "Built the Munich ChronoType Questionnaire (large-scale data)",
+                 "Book: Internal Time (2012)" ] },
+      { id: "p_vancauter", type: "person", label: "Eve Van Cauter",
+        url: "https://www.google.com/search?q=Eve+Van+Cauter+sleep+metabolism",
+        desc: "Endocrinologist who established the link between sleep loss and metabolic disease.",
+        detail: "Van Cauter's controlled human studies showed that even short-term sleep restriction impairs glucose tolerance and shifts appetite hormones (lower leptin, higher ghrelin) in healthy young adults — providing a causal mechanism for the epidemiological association between chronic short sleep and obesity and type 2 diabetes.",
+        facts: [ "Role: sleep-and-metabolism researcher (University of Chicago)",
+                 "Showed sleep debt harms glucose control and appetite hormones",
+                 "Landmark study: Spiegel, Leproult & Van Cauter, Lancet (1999)" ] },
+
+      /* ==================== STUDIES ==================== */
+      { id: "r_aserinsky53", type: "study", label: "REM Sleep Discovered (1953)",
+        url: "https://doi.org/10.1126/science.118.3062.273", wiki: WIKI + "Rapid_eye_movement_sleep",
+        desc: "The paper that revealed sleep contains an active, dreaming brain state.",
+        detail: "Aserinsky & Kleitman, Science (1953). Reported regularly recurring periods of rapid eye movement, accompanied by an activated EEG and vivid dream reports when subjects were woken — proving sleep is not uniform but cycles through distinct stages. The foundational paper of modern sleep science.",
+        facts: [ "Journal: Science (1953)",
+                 "Finding: REM periods tied to dreaming and an active brain",
+                 "Impact: overturned 'sleep = passive shutdown'" ],
+        quote: { text: "Regularly occurring periods of eye motility, and concomitant phenomena, during sleep.", cite: "Aserinsky & Kleitman, Science 118:273 (1953) — title" } },
+      { id: "r_konopka71", type: "study", label: "Clock Mutants of the Fly (1971)",
+        url: "https://doi.org/10.1073/pnas.68.9.2112", wiki: WIKI + "Period_(gene)",
+        desc: "First proof that single genes control the timing of a circadian clock.",
+        detail: "Konopka & Benzer, PNAS (1971). Isolated fruit-fly mutants with fast, slow, or absent circadian rhythms — all traced to a single gene, 'period.' This launched the molecular genetics of the biological clock, culminating in the 2017 Nobel Prize for Hall, Rosbash, and Young for working out the feedback-loop mechanism.",
+        facts: [ "Journal: PNAS (1971)",
+                 "Finding: the 'period' gene sets circadian timing in flies",
+                 "Legacy: seeded the 2017 Nobel Prize in Physiology or Medicine" ] },
+      { id: "r_lewy80", type: "study", label: "Light Suppresses Melatonin (1980)",
+        url: "https://doi.org/10.1126/science.7434030",
+        desc: "Showed that bright light at night shuts off human melatonin — proof light sets our clock.",
+        detail: "Lewy et al., Science (1980). Demonstrated that sufficiently bright light suppresses nighttime melatonin secretion in humans, establishing light as the dominant signal to the human circadian system. It's the scientific basis for 'get light in the morning, dim it at night.'",
+        facts: [ "Journal: Science (1980)",
+                 "Finding: bright light suppresses human melatonin at night",
+                 "Basis for light therapy and modern light hygiene" ] },
+      { id: "r_borbely82", type: "study", label: "Two-Process Model (1982)",
+        url: "https://doi.org/10.1111/jsr.12371",
+        desc: "The framework explaining sleep as homeostatic drive (S) plus circadian timing (C).",
+        detail: "Borbély's 1982 two-process model proposed that sleep is regulated by the interaction of a homeostatic Process S (sleep pressure that builds with waking) and a circadian Process C. This entry links to the authors' 2016 reappraisal in the Journal of Sleep Research, which reviews how well the model has held up (very well).",
+        facts: [ "Original: Borbély, Human Neurobiology (1982)",
+                 "Process S: homeostatic sleep pressure; Process C: circadian clock",
+                 "Still the dominant framework in sleep science",
+                 "Link: the 2016 'reappraisal' in J. Sleep Research" ] },
+      { id: "r_xie13", type: "study", label: "Sleep Clears Brain Waste (2013)",
+        url: "https://doi.org/10.1126/science.1241224", wiki: WIKI + "Glymphatic_system",
+        desc: "Showed the brain's glymphatic waste clearance surges during sleep.",
+        detail: "Xie et al., Science (2013). In mice, the space between brain cells expanded during sleep, roughly doubling the flow of cerebrospinal fluid and dramatically increasing clearance of metabolic waste — including beta-amyloid — compared with waking. A landmark mechanistic answer to why sleep is restorative for the brain.",
+        facts: [ "Journal: Science (2013) · Lab: Nedergaard",
+                 "Finding: glymphatic clearance surges in sleep",
+                 "Clears beta-amyloid — links sleep to dementia risk" ],
+        quote: { text: "Sleep drives metabolite clearance from the adult brain.", cite: "Xie et al., Science 342:373 (2013) — title" } },
+      { id: "r_rasch13", type: "study", label: "Sleep's Role in Memory (2013)",
+        url: "https://doi.org/10.1152/physrev.00032.2012", wiki: WIKI + "Memory_consolidation",
+        desc: "The definitive review of how sleep consolidates and reorganizes memory.",
+        detail: "Rasch & Born, Physiological Reviews (2013). Synthesizes decades of evidence that sleep actively consolidates memory — slow-wave sleep for declarative memory via hippocampal replay, REM for integration and emotional memory — and that sleep after learning is functionally necessary, not incidental.",
+        facts: [ "Journal: Physiological Reviews (2013)",
+                 "Deep sleep → facts; REM → integration & emotion",
+                 "Mechanism: hippocampal 'replay' during slow-wave sleep" ] },
+      { id: "r_mander13", type: "study", label: "Aging, Deep Sleep & Memory (2013)",
+        url: "https://doi.org/10.1038/nn.3324",
+        desc: "Linked age-related loss of deep sleep to worse memory via brain atrophy.",
+        detail: "Mander et al. (Walker lab), Nature Neuroscience (2013). Showed that atrophy of the medial prefrontal cortex with age disrupts deep NREM slow waves, and that this decline in deep sleep statistically explains part of the age-related impairment in overnight memory retention — connecting brain aging, sleep quality, and memory.",
+        facts: [ "Journal: Nature Neuroscience (2013)",
+                 "Finding: prefrontal atrophy → less deep sleep → worse memory",
+                 "Frames deep-sleep loss as a driver of cognitive aging" ] },
+      { id: "r_spiegel99", type: "study", label: "Sleep Debt & Metabolism (1999)",
+        url: "https://doi.org/10.1016/S0140-6736(99)01376-8",
+        desc: "Showed that a week of short sleep pushes healthy young men toward a pre-diabetic state.",
+        detail: "Spiegel, Leproult & Van Cauter, The Lancet (1999). Restricting healthy young men to 4 hours in bed for six nights impaired glucose tolerance and altered hormone profiles toward a pre-diabetic, higher-stress pattern — early causal evidence that sleep loss itself disrupts metabolism.",
+        facts: [ "Journal: The Lancet (1999)",
+                 "Design: 6 nights of 4-hour sleep in healthy young men",
+                 "Result: impaired glucose tolerance; hormonal shifts" ] },
+      { id: "r_vandongen03", type: "study", label: "The Hidden Cost of Short Sleep (2003)",
+        url: "https://doi.org/10.1093/sleep/26.2.117",
+        desc: "Chronic 6-hour nights degrade performance like total sleep loss — and you don't notice.",
+        detail: "Van Dongen et al., Sleep (2003). Two weeks of 6-hour nights produced cognitive deficits equivalent to going 24–48 hours without sleep — yet subjects rated themselves only slightly sleepy. The study is the classic demonstration that sleep debt accumulates silently and that we're poor judges of our own impairment.",
+        facts: [ "Journal: Sleep (2003)",
+                 "6 hr/night for 2 weeks ≈ up to 2 days of no sleep (on tests)",
+                 "Key point: deficits accrue while self-rated sleepiness plateaus" ],
+        quote: { text: "Chronic restriction of sleep to 6 hours or less per night produced cognitive performance deficits equivalent to up to 2 nights of total sleep deprivation.", cite: "Van Dongen et al., Sleep 26:117 (2003) — abstract" } },
+      { id: "r_prather15", type: "study", label: "Short Sleep & the Common Cold (2015)",
+        url: "https://doi.org/10.5665/sleep.4968",
+        desc: "People sleeping under 6 hours were far likelier to catch a cold after viral exposure.",
+        detail: "Prather et al., Sleep (2015). Healthy adults had their sleep objectively measured, were then given nasal drops containing a cold virus, and quarantined. Those sleeping under 6 hours a night were more than four times as likely to develop a cold as those sleeping 7+ — direct evidence that sleep governs real-world immune defense.",
+        facts: [ "Journal: Sleep (2015)",
+                 "Design: objective sleep, then controlled rhinovirus exposure",
+                 "Result: <6 hr sleepers ~4× more likely to get sick" ] },
+      { id: "r_cappuccio10", type: "study", label: "Sleep Duration & Mortality (2010)",
+        url: "https://doi.org/10.1093/sleep/33.5.585",
+        desc: "A meta-analysis finding both short and long sleep linked to higher mortality.",
+        detail: "Cappuccio et al., Sleep (2010). Pooling prospective studies of over a million people, both short sleep and long sleep were associated with increased all-cause mortality — a U-shaped curve. Association, not proof of cause (long sleep may partly flag underlying illness), but a large-scale anchor for the health stakes of sleep.",
+        facts: [ "Journal: Sleep (2010); >1.3 million participants pooled",
+                 "Finding: U-shaped link — short and long sleep both worse",
+                 "Caveat: association; long sleep may mark hidden illness" ] },
+      { id: "r_mednick03", type: "study", label: "A Nap as Good as a Night (2003)",
+        url: "https://doi.org/10.1038/nn864",
+        desc: "A daytime nap restored — and a longer nap fully matched — overnight learning gains.",
+        detail: "Mednick, Nakayama & Stickgold, Nature Neuroscience (2003). On a visual learning task, performance deteriorated across a day of testing, but a short nap prevented the decline and a longer nap (with both slow-wave and REM sleep) produced improvement equal to a full night's sleep — evidence that naps carry real, sleep-stage-dependent memory benefits.",
+        facts: [ "Journal: Nature Neuroscience (2003)",
+                 "Finding: a nap prevented daytime performance decline",
+                 "A longer nap matched a full night's improvement" ] },
+
+      /* ==================== BOOKS ==================== */
+      { id: "b_whywesleep", type: "book", label: "Why We Sleep (2017)",
+        url: "https://www.google.com/search?q=Why+We+Sleep+Matthew+Walker+book",
+        wiki: WIKI + "Why_We_Sleep",
+        desc: "Matthew Walker's bestselling case for sleep as a non-negotiable pillar of health.",
+        detail: "The book that brought sleep science to a mass audience, covering the stages of sleep, dreaming, and the toll of sleep loss on memory, metabolism, immunity, and lifespan. Compelling and readable — with the caveat that some specific claims have been criticized, so pair it with the primary studies on this map.",
+        facts: [ "Author: Matthew Walker (2017)",
+                 "Best for: a sweeping, motivating overview of why sleep matters",
+                 "Note: a few claims have drawn academic scrutiny" ] },
+      { id: "b_circadiancode", type: "book", label: "The Circadian Code (2018)",
+        url: "https://www.google.com/search?q=The+Circadian+Code+Satchin+Panda+book",
+        desc: "Satchin Panda's practical guide to living in sync with your body clock.",
+        detail: "Translates circadian biology into daily practice — the timing of light, food, exercise, and sleep — with a special focus on time-restricted eating. A strong companion to the circadian and metabolism topics on this map.",
+        facts: [ "Author: Satchin Panda (2018)",
+                 "Best for: aligning daily timing (light, meals, sleep) to the clock" ] },
+      { id: "b_internaltime", type: "book", label: "Internal Time (2012)",
+        url: "https://www.google.com/search?q=Internal+Time+Till+Roenneberg+book",
+        desc: "Till Roenneberg on chronotypes, social jet lag, and why clocks differ.",
+        detail: "An accessible tour of chronobiology built on Roenneberg's large-scale chronotype data, making the case that 'larks' and 'owls' are biological realities and that modern schedules impose a costly mismatch on many of us.",
+        facts: [ "Author: Till Roenneberg (2012)",
+                 "Best for: understanding chronotypes and 'social jet lag'" ] },
+      { id: "b_promiseofsleep", type: "book", label: "The Promise of Sleep (1999)",
+        url: "https://www.google.com/search?q=The+Promise+of+Sleep+William+Dement+book",
+        desc: "The founder of sleep medicine on sleep disorders and 'sleep debt.'",
+        detail: "William Dement's classic popular account draws on his career founding sleep medicine — from the REM discovery to sleep apnea and narcolepsy — and popularized the idea of accumulating sleep debt and the dangers of drowsiness.",
+        facts: [ "Author: William C. Dement (1999)",
+                 "Best for: the history and clinical reality of sleep disorders" ] },
+      { id: "b_whenbrainsdream", type: "book", label: "When Brains Dream (2021)",
+        url: "https://www.google.com/search?q=When+Brains+Dream+Zadra+Stickgold+book",
+        desc: "Antonio Zadra & Robert Stickgold on the science of why we dream.",
+        detail: "A modern, evidence-based synthesis of dream research — what dreams are, where they come from, and how they may help the brain integrate memories and process emotion — from two leading researchers in the field.",
+        facts: [ "Authors: Antonio Zadra & Robert Stickgold (2021)",
+                 "Best for: the current science of dreaming and REM" ] },
+      { id: "b_sleepsolution", type: "book", label: "The Sleep Solution (2017)",
+        url: "https://www.google.com/search?q=The+Sleep+Solution+Chris+Winter+book",
+        desc: "Neurologist W. Chris Winter's practical, myth-busting guide to sleeping better.",
+        detail: "A clinician's plain-spoken handbook for fixing sleep problems — how sleep works, what wrecks it, and how to address insomnia (including CBT-I principles) without over-relying on pills. Practical and reassuring for the everyday poor sleeper.",
+        facts: [ "Author: W. Chris Winter, MD (2017)",
+                 "Best for: a hands-on, clinical fix-your-sleep guide" ] },
+
+      /* ==================== WRITINGS / RESOURCES ==================== */
+      { id: "w_hubermantoolkit", type: "writing", label: "Huberman Sleep Toolkit", badge: "Protocol",
+        url: "https://www.hubermanlab.com/",
+        desc: "Andrew Huberman's free, science-based daily protocol for better sleep.",
+        detail: "A concrete, widely shared set of behaviors distilled from circadian and sleep research — morning sunlight, evening light management, temperature, and caffeine/alcohol timing — packaged as an actionable routine. Popular and useful; cross-check specifics against primary studies.",
+        facts: [ "Format: podcast episode + free written toolkit",
+                 "By: Andrew Huberman (Huberman Lab)",
+                 "Best for: turning the science into a daily routine" ] },
+      { id: "w_sleepfoundation", type: "writing", label: "Sleep Foundation", badge: "Reference",
+        url: "https://www.sleepfoundation.org/",
+        desc: "A broad, accessible reference on sleep health, disorders, and hygiene.",
+        detail: "A general-audience knowledge base covering sleep needs by age, hygiene, common disorders, and treatments. A reasonable starting point for looking things up — best used alongside primary research and clinical guidance for anything serious.",
+        facts: [ "Format: online reference library",
+                 "Best for: quick, readable overviews of sleep topics" ] },
+      { id: "w_sleepio", type: "writing", label: "Sleepio (Digital CBT-I)", badge: "Program",
+        url: "https://www.google.com/search?q=Sleepio+digital+CBT-I",
+        desc: "An evidence-based digital program delivering CBT-I at scale.",
+        detail: "A structured, app-based course that delivers the components of Cognitive Behavioral Therapy for Insomnia — stimulus control, sleep restriction, cognitive work — without requiring a scarce specialist therapist. One of the most-studied examples of scaling behavioral sleep medicine.",
+        facts: [ "Format: digital CBT-I program",
+                 "Co-founded by: Colin Espie",
+                 "Best for: first-line insomnia help, delivered online" ] },
+      { id: "w_aasm", type: "writing", label: "AASM/SRS Sleep Guidelines", badge: "Guideline",
+        url: "https://doi.org/10.5665/sleep.4716",
+        desc: "The consensus recommendation on how much sleep adults actually need.",
+        detail: "The American Academy of Sleep Medicine and Sleep Research Society consensus statement (Watson et al., Sleep, 2015) that adults should sleep at least 7 hours per night regularly for optimal health — the authoritative anchor for sleep-duration guidance on this map.",
+        facts: [ "Source: AASM & SRS consensus, Sleep (2015)",
+                 "Recommendation: adults, 7+ hours per night",
+                 "Best for: the evidence-based duration target" ] },
+
+      /* ==================== WATCH (talks / videos) ==================== */
+      { id: "v_walkerted", type: "watch", label: "Sleep Is Your Superpower (TED)", badge: "TED Talk",
+        url: "https://www.ted.com/talks/matt_walker_sleep_is_your_superpower",
+        desc: "Matthew Walker's popular, energetic case for why sleep matters.",
+        detail: "A fast, engaging tour of sleep's effects on the brain and body — memory, learning, immunity, reproduction — and the costs of losing it. A great on-ramp to the whole field for newcomers.",
+        facts: [ "Format: TED Talk (2019)", "Speaker: Matthew Walker", "Best for: a motivating introduction" ] },
+      { id: "v_fosterted", type: "watch", label: "Why Do We Sleep? (TED)", badge: "TED Talk",
+        url: "https://www.ted.com/talks/russell_foster_why_do_we_sleep",
+        desc: "Russell Foster on the leading theories of what sleep is for.",
+        detail: "A circadian neuroscientist walks through the main hypotheses for why we sleep — restoration, energy conservation, and brain processing/memory — and why sleep is far more important than modern culture treats it.",
+        facts: [ "Format: TED Talk (2013)", "Speaker: Russell Foster", "Best for: the 'why do we sleep at all?' question" ] },
+      { id: "v_sleepapnea", type: "watch", label: "How Sleep Apnea Works", badge: "Explainer",
+        url: "https://www.google.com/search?q=obstructive+sleep+apnea+explainer+video",
+        desc: "An accessible explainer on obstructive sleep apnea and its treatment.",
+        detail: "A short primer on why the airway collapses during sleep in OSA, what the fragmented sleep does to daytime function and cardiovascular health, and how treatments like CPAP restore normal breathing and rest — the practical side of the disorders topic.",
+        facts: [ "Format: short explainer video", "Best for: understanding a common, treatable disorder" ] },
+    ];
+
+    // ---------- Links (undirected) ----------
+    const L = [
+      ["root","t_architecture"],["root","t_circadian"],["root","t_twoprocess"],["root","t_light"],
+      ["root","t_glymphatic"],["root","t_memory"],["root","t_dreams"],["root","t_hygiene"],
+      ["root","t_cbti"],["root","t_caffeine"],["root","t_alcohol"],["root","t_temperature"],
+      ["root","t_chronotype"],["root","t_metabolism"],["root","t_immune"],["root","t_deprivation"],
+      ["root","t_naps"],["root","t_apnea"],["root","t_exercise"],
+      ["root","b_whywesleep"],["root","w_aasm"],["root","v_walkerted"],["root","w_sleepfoundation"],
+      /* topic ↔ topic */
+      ["t_twoprocess","t_caffeine"],["t_twoprocess","t_deprivation"],["t_twoprocess","t_naps"],
+      ["t_circadian","t_light"],["t_circadian","t_chronotype"],["t_light","t_temperature"],
+      ["t_architecture","t_dreams"],["t_architecture","t_memory"],["t_architecture","t_glymphatic"],
+      ["t_memory","t_glymphatic"],["t_hygiene","t_light"],["t_hygiene","t_caffeine"],
+      ["t_hygiene","t_temperature"],["t_hygiene","t_alcohol"],["t_cbti","t_hygiene"],
+      ["t_cbti","t_twoprocess"],["t_metabolism","t_deprivation"],["t_immune","t_deprivation"],
+      ["t_apnea","t_alcohol"],["t_exercise","t_architecture"],["t_dreams","t_alcohol"],
+      ["t_chronotype","t_deprivation"],
+      /* people ↔ topics */
+      ["p_walker","t_memory"],["p_walker","t_architecture"],["p_walker","t_deprivation"],
+      ["p_kleitman","t_architecture"],["p_kleitman","t_dreams"],
+      ["p_aserinsky","t_dreams"],["p_aserinsky","t_architecture"],
+      ["p_dement","t_apnea"],["p_dement","t_deprivation"],
+      ["p_czeisler","t_circadian"],["p_czeisler","t_light"],
+      ["p_nedergaard","t_glymphatic"],
+      ["p_panda","t_circadian"],["p_panda","t_metabolism"],
+      ["p_foster","t_circadian"],["p_foster","t_light"],
+      ["p_stickgold","t_memory"],["p_stickgold","t_dreams"],["p_stickgold","t_naps"],
+      ["p_huberman","t_light"],["p_huberman","t_hygiene"],
+      ["p_espie","t_cbti"],
+      ["p_borbely","t_twoprocess"],
+      ["p_roenneberg","t_chronotype"],["p_roenneberg","t_circadian"],
+      ["p_vancauter","t_metabolism"],
+      /* studies ↔ topics/people */
+      ["r_aserinsky53","t_dreams"],["r_aserinsky53","p_aserinsky"],["r_aserinsky53","p_kleitman"],
+      ["r_konopka71","t_circadian"],
+      ["r_lewy80","t_light"],["r_lewy80","t_circadian"],
+      ["r_borbely82","t_twoprocess"],["r_borbely82","p_borbely"],
+      ["r_xie13","t_glymphatic"],["r_xie13","p_nedergaard"],
+      ["r_rasch13","t_memory"],
+      ["r_mander13","t_memory"],["r_mander13","t_architecture"],["r_mander13","p_walker"],
+      ["r_spiegel99","t_metabolism"],["r_spiegel99","p_vancauter"],
+      ["r_vandongen03","t_deprivation"],
+      ["r_prather15","t_immune"],
+      ["r_cappuccio10","t_deprivation"],["r_cappuccio10","t_metabolism"],
+      ["r_mednick03","t_naps"],["r_mednick03","t_memory"],["r_mednick03","p_stickgold"],
+      /* books ↔ people/topics */
+      ["b_whywesleep","p_walker"],["b_whywesleep","t_memory"],
+      ["b_circadiancode","p_panda"],["b_circadiancode","t_circadian"],
+      ["b_internaltime","p_roenneberg"],["b_internaltime","t_chronotype"],
+      ["b_promiseofsleep","p_dement"],["b_promiseofsleep","t_apnea"],
+      ["b_whenbrainsdream","p_stickgold"],["b_whenbrainsdream","t_dreams"],
+      ["b_sleepsolution","t_cbti"],["b_sleepsolution","t_hygiene"],
+      /* resources ↔ people/topics */
+      ["w_hubermantoolkit","p_huberman"],["w_hubermantoolkit","t_hygiene"],["w_hubermantoolkit","t_light"],
+      ["w_sleepfoundation","t_hygiene"],
+      ["w_sleepio","p_espie"],["w_sleepio","t_cbti"],
+      ["w_aasm","t_deprivation"],
+      /* watch ↔ people/topics */
+      ["v_walkerted","p_walker"],
+      ["v_fosterted","p_foster"],["v_fosterted","t_circadian"],
+      ["v_sleepapnea","t_apnea"],
+    ];
+
+    const TYPE_META = {
+      root:    { label: "Hub",      color: "var(--n-root)" },
+      topic:   { label: "Topic",    color: "var(--n-topic)" },
+      person:  { label: "Person",   color: "var(--n-person)" },
+      study:   { label: "Study",    color: "var(--n-study)" },
+      book:    { label: "Book",     color: "var(--n-book)" },
+      writing: { label: "Resource", color: "var(--n-writing)" },
+      watch:   { label: "Watch",    color: "var(--n-watch)" },
+    };
+    const RADIUS = { root: 30, topic: 18, person: 14, study: 10, book: 10, writing: 10, watch: 10 };
+
+    // ---------- Setup ----------
+    const svg = document.getElementById("mm-svg");
+    const SVGNS = "http://www.w3.org/2000/svg";
+    const byId = {};
+    N.forEach(n => { byId[n.id] = n; n.neighbors = []; });
+    const links = L.map(([a, b]) => {
+      const s = byId[a], t = byId[b];
+      if (!s || !t) { console.warn("bad link", a, b); return null; }
+      s.neighbors.push(t); t.neighbors.push(s);
+      return { source: s, target: t };
+    }).filter(Boolean);
+    document.getElementById("mm-count").textContent = N.length + " nodes · " + links.length + " links";
+
+    let W = svg.clientWidth || 1000, H = svg.clientHeight || 760;
+    function seed() {
+      N.forEach((n, i) => {
+        if (n.id === "root") { n.x = W / 2; n.y = H / 2; }
+        else {
+          const ang = (i / N.length) * Math.PI * 2 * 3.3;
+          const rad = n.type === "topic" ? 300 : 470 + (i % 6) * 40;
+          n.x = W / 2 + Math.cos(ang) * rad + (Math.random() - 0.5) * 110;
+          n.y = H / 2 + Math.sin(ang) * rad + (Math.random() - 0.5) * 110;
+        }
+        n.vx = 0; n.vy = 0;
+      });
+    }
+    seed();
+
+    const gRoot = document.createElementNS(SVGNS, "g");
+    svg.appendChild(gRoot);
+    const gLinks = document.createElementNS(SVGNS, "g");
+    const gNodes = document.createElementNS(SVGNS, "g");
+    gRoot.appendChild(gLinks); gRoot.appendChild(gNodes);
+
+    links.forEach(l => {
+      const line = document.createElementNS(SVGNS, "line");
+      line.setAttribute("class", "mm-link");
+      l.el = line; gLinks.appendChild(line);
+    });
+    N.forEach(n => {
+      const g = document.createElementNS(SVGNS, "g");
+      g.setAttribute("class", "mm-node node-" + n.type);
+      g.dataset.id = n.id;
+      const c = document.createElementNS(SVGNS, "circle");
+      c.setAttribute("r", RADIUS[n.type]); g.appendChild(c);
+      const t = document.createElementNS(SVGNS, "text");
+      const fs = n.type === "root" ? 15 : n.type === "topic" ? 12 : 9.5;
+      t.setAttribute("font-size", fs);
+      t.setAttribute("font-weight", n.type === "root" || n.type === "topic" ? 600 : 500);
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("dy", RADIUS[n.type] + fs + 2);
+      t.textContent = n.label; g.appendChild(t);
+      n.el = g; n.circleEl = c; gNodes.appendChild(g);
+    });
+
+    // ---------- Force simulation (tuned for wide spread) ----------
+    let alpha = 1, running = false, needsFit = true;
+    const CHARGE = -3000;
+    const LINK_DIST = l => (l.source.type === "root" || l.target.type === "root") ? 230 : 165;
+
+    function tick() {
+      W = svg.clientWidth || W; H = svg.clientHeight || H;
+      const cx = W / 2, cy = H / 2;
+      for (let i = 0; i < N.length; i++) {
+        const a = N[i]; if (a.el.style.display === "none") continue;
+        for (let j = i + 1; j < N.length; j++) {
+          const b = N[j]; if (b.el.style.display === "none") continue;
+          let dx = a.x - b.x, dy = a.y - b.y;
+          let d2 = dx * dx + dy * dy || 0.01, d = Math.sqrt(d2);
+          const f = (CHARGE * alpha) / d2;
+          const fx = (dx / d) * f, fy = (dy / d) * f;
+          a.vx -= fx; a.vy -= fy; b.vx += fx; b.vy += fy;
+        }
+      }
+      links.forEach(l => {
+        if (l.el.style.display === "none") return;
+        const s = l.source, t = l.target;
+        let dx = t.x - s.x, dy = t.y - s.y, d = Math.sqrt(dx * dx + dy * dy) || 0.01;
+        const f = ((d - LINK_DIST(l)) / d) * 0.045 * alpha;
+        const fx = dx * f, fy = dy * f;
+        s.vx += fx; s.vy += fy; t.vx -= fx; t.vy -= fy;
+      });
+      N.forEach(n => { n.vx += (cx - n.x) * 0.0034 * alpha; n.vy += (cy - n.y) * 0.0034 * alpha; });
+      // collision — generous separation to declump and give labels room
+      for (let i = 0; i < N.length; i++) {
+        const a = N[i];
+        for (let j = i + 1; j < N.length; j++) {
+          const b = N[j];
+          let dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy) || 0.01;
+          const minSep = RADIUS[a.type] + RADIUS[b.type] + 52;
+          if (d < minSep) {
+            const push = (minSep - d) / d * 0.5, ox = dx * push, oy = dy * push;
+            a.x -= ox; a.y -= oy; b.x += ox; b.y += oy;
+          }
+        }
+      }
+      N.forEach(n => { if (n === dragNode) return; n.x += n.vx; n.y += n.vy; n.vx *= 0.83; n.vy *= 0.83; });
+      render();
+      alpha *= 0.992;
+      if (needsFit && alpha < 0.07) { needsFit = false; fitView(); }
+      if (alpha > 0.006 || dragNode) requestAnimationFrame(tick);
+      else running = false;
+    }
+    function reheat(a) { alpha = Math.max(alpha, a || 0.4); if (!running) { running = true; requestAnimationFrame(tick); } }
+    function render() {
+      links.forEach(l => { l.el.setAttribute("x1", l.source.x); l.el.setAttribute("y1", l.source.y); l.el.setAttribute("x2", l.target.x); l.el.setAttribute("y2", l.target.y); });
+      N.forEach(n => { n.el.setAttribute("transform", `translate(${n.x},${n.y})`); });
+    }
+
+    // ---------- View transform ----------
+    const tf = { x: 0, y: 0, k: 1 };
+    function applyTF() { gRoot.setAttribute("transform", `translate(${tf.x},${tf.y}) scale(${tf.k})`); }
+    function toGraph(clientX, clientY) { const r = svg.getBoundingClientRect(); return { x: (clientX - r.left - tf.x) / tf.k, y: (clientY - r.top - tf.y) / tf.k }; }
+    function fitView() {
+      const vis = N.filter(n => n.el.style.display !== "none");
+      if (!vis.length) return;
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      vis.forEach(n => { minX = Math.min(minX, n.x - 70); maxX = Math.max(maxX, n.x + 70); minY = Math.min(minY, n.y - 30); maxY = Math.max(maxY, n.y + 45); });
+      const bw = maxX - minX, bh = maxY - minY;
+      W = svg.clientWidth || W; H = svg.clientHeight || H;
+      const k = Math.max(0.24, Math.min(1.15, Math.min(W / bw, H / bh) * 0.95));
+      tf.k = k; tf.x = W / 2 - k * (minX + bw / 2); tf.y = H / 2 - k * (minY + bh / 2); applyTF();
+    }
+
+    svg.addEventListener("wheel", e => {
+      e.preventDefault();
+      const r = svg.getBoundingClientRect(); const mx = e.clientX - r.left, my = e.clientY - r.top;
+      const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+      const newK = Math.max(0.22, Math.min(3, tf.k * factor));
+      tf.x = mx - (mx - tf.x) * (newK / tf.k); tf.y = my - (my - tf.y) * (newK / tf.k); tf.k = newK; applyTF();
+    }, { passive: false });
+
+    // ---------- Pointer interaction ----------
+    let dragNode = null, panning = false, startPan = null, moved = false, pressNode = null;
+    svg.addEventListener("pointerdown", e => {
+      const nodeG = e.target.closest(".mm-node"); moved = false;
+      if (nodeG) { pressNode = byId[nodeG.dataset.id]; dragNode = pressNode; svg.setPointerCapture(e.pointerId); }
+      else { panning = true; startPan = { x: e.clientX - tf.x, y: e.clientY - tf.y }; svg.classList.add("panning"); svg.setPointerCapture(e.pointerId); }
+    });
+    svg.addEventListener("pointermove", e => {
+      if (dragNode) { moved = true; const p = toGraph(e.clientX, e.clientY); dragNode.x = p.x; dragNode.y = p.y; dragNode.vx = 0; dragNode.vy = 0; reheat(0.25); }
+      else if (panning) { moved = true; tf.x = e.clientX - startPan.x; tf.y = e.clientY - startPan.y; applyTF(); }
+    });
+    function endPointer() { if (dragNode && !moved && pressNode) select(pressNode); dragNode = null; panning = false; pressNode = null; svg.classList.remove("panning"); }
+    svg.addEventListener("pointerup", endPointer);
+    svg.addEventListener("pointercancel", endPointer);
+
+    // ---------- Selection & detail panel ----------
+    const panel = document.getElementById("mm-panel");
+    let selected = null;
+    function select(node) {
+      selected = node;
+      N.forEach(n => n.el.classList.remove("sel"));
+      node.el.classList.add("sel");
+      const keep = new Set([node.id, ...node.neighbors.map(x => x.id)]);
+      N.forEach(n => n.el.classList.toggle("mm-dim", !keep.has(n.id)));
+      links.forEach(l => { const on = l.source === node || l.target === node; l.el.classList.toggle("mm-dim", !on); l.el.style.stroke = on ? "var(--accent)" : ""; });
+      renderPanel(node);
+    }
+    function renderPanel(node) {
+      const meta = TYPE_META[node.type];
+      panel.innerHTML = "";
+      const badge = document.createElement("span");
+      badge.className = "p-badge"; badge.style.background = meta.color; badge.textContent = node.badge || meta.label;
+      panel.appendChild(badge);
+      const h = document.createElement("h4"); h.textContent = node.label; panel.appendChild(h);
+      const p = document.createElement("p"); p.className = "p-desc"; p.textContent = node.desc; panel.appendChild(p);
+      if (node.detail) { const d = document.createElement("p"); d.className = "p-detail"; d.textContent = node.detail; panel.appendChild(d); }
+      if (node.facts && node.facts.length) {
+        const ul = document.createElement("ul"); ul.className = "p-facts";
+        node.facts.forEach(f => {
+          const li = document.createElement("li");
+          const idx = f.indexOf(": ");
+          if (idx > 0 && idx < 26) {
+            const b = document.createElement("b"); b.textContent = f.slice(0, idx + 1);
+            li.appendChild(b); li.appendChild(document.createTextNode(" " + f.slice(idx + 2)));
+          } else { li.textContent = f; }
+          ul.appendChild(li);
+        });
+        panel.appendChild(ul);
+      }
+      if (node.quote) {
+        const bq = document.createElement("blockquote");
+        bq.appendChild(document.createTextNode("“" + node.quote.text + "”"));
+        if (node.quote.cite) { const c = document.createElement("cite"); c.textContent = "— " + node.quote.cite; bq.appendChild(c); }
+        panel.appendChild(bq);
+      }
+      // action links
+      const acts = document.createElement("div"); acts.className = "p-actions";
+      if (node.url) {
+        const a = document.createElement("a");
+        a.className = "p-open"; a.href = node.url; a.target = "_blank"; a.rel = "noopener";
+        const verb = node.type === "study" ? "Read the study" : node.type === "book" ? "Find the book" :
+                     node.type === "watch" ? "Watch" : node.type === "person" ? "Website" :
+                     node.type === "writing" ? "Open" : "Learn more";
+        a.textContent = verb + " ↗"; acts.appendChild(a);
+      }
+      if (node.wiki) {
+        const w = document.createElement("a");
+        w.className = "p-wiki"; w.href = node.wiki; w.target = "_blank"; w.rel = "noopener";
+        w.textContent = "Wikipedia ↗"; acts.appendChild(w);
+      }
+      if (acts.children.length) panel.appendChild(acts);
+
+      if (node.neighbors.length) {
+        const lab = document.createElement("div"); lab.className = "p-links-label";
+        lab.textContent = "Connected to (" + node.neighbors.length + ")"; panel.appendChild(lab);
+        const wrap = document.createElement("div"); wrap.className = "p-neighbors";
+        const order = { topic: 0, root: 1, person: 2, study: 3, book: 4, writing: 5, watch: 6 };
+        node.neighbors.slice().sort((a, b) => (order[a.type] - order[b.type]) || a.label.localeCompare(b.label))
+          .forEach(nb => {
+            const b = document.createElement("button"); b.type = "button";
+            const dot = document.createElement("span"); dot.className = "dot"; dot.style.background = TYPE_META[nb.type].color;
+            b.appendChild(dot); b.appendChild(document.createTextNode(nb.label));
+            b.addEventListener("click", () => select(nb)); wrap.appendChild(b);
+          });
+        panel.appendChild(wrap);
+      }
+    }
+    function clearSelection() {
+      selected = null;
+      N.forEach(n => { n.el.classList.remove("sel"); n.el.classList.remove("mm-dim"); });
+      links.forEach(l => { l.el.classList.remove("mm-dim"); l.el.style.stroke = ""; });
+    }
+
+    // ---------- Filters ----------
+    const filtersEl = document.getElementById("mm-filters");
+    const active = new Set(Object.keys(TYPE_META));
+    Object.entries(TYPE_META).forEach(([type, meta]) => {
+      if (type === "root") return;
+      const chip = document.createElement("span"); chip.className = "mm-chip"; chip.dataset.type = type;
+      const dot = document.createElement("span"); dot.className = "dot"; dot.style.background = meta.color; chip.appendChild(dot);
+      const labels = { topic: "Topics", person: "People", study: "Studies", book: "Books", writing: "Resources", watch: "Watch" };
+      chip.appendChild(document.createTextNode(labels[type]));
+      chip.addEventListener("click", () => {
+        if (active.has(type)) { active.delete(type); chip.classList.add("off"); } else { active.add(type); chip.classList.remove("off"); }
+        applyFilter();
+      });
+      filtersEl.appendChild(chip);
+    });
+    function applyFilter() {
+      N.forEach(n => { n.el.style.display = (n.type === "root" || active.has(n.type)) ? "" : "none"; });
+      links.forEach(l => {
+        const vis = (l.source.type === "root" || active.has(l.source.type)) && (l.target.type === "root" || active.has(l.target.type));
+        l.el.style.display = vis ? "" : "none";
+      });
+      needsFit = true; reheat(0.5);
+    }
+
+    // ---------- Search ----------
+    const search = document.getElementById("mm-search");
+    search.addEventListener("input", () => {
+      const q = search.value.trim().toLowerCase();
+      if (!q) { N.forEach(n => n.el.classList.remove("mm-dim")); links.forEach(l => l.el.classList.remove("mm-dim")); if (selected) select(selected); return; }
+      let first = null;
+      N.forEach(n => {
+        const hay = (n.label + " " + n.desc + " " + (n.detail || "") + " " + (n.facts || []).join(" ")).toLowerCase();
+        const hit = hay.includes(q); n.el.classList.toggle("mm-dim", !hit); if (hit && !first) first = n;
+      });
+      links.forEach(l => l.el.classList.add("mm-dim"));
+      if (first) renderPanel(first);
+    });
+
+    // ---------- Reset ----------
+    document.getElementById("mm-reset").addEventListener("click", () => {
+      search.value = ""; clearSelection(); seed(); needsFit = true; reheat(1);
+      panel.innerHTML = '<p class="p-empty">Select a node to see a summary, a deeper explanation, quick facts, source excerpts, and connections. Start with the blue hub in the center, or a topic around it — or use the filters to isolate people, studies, books, or talks.</p>';
+    });
+
+    svg.addEventListener("click", e => { if (!e.target.closest(".mm-node") && !moved) clearSelection(); });
+    window.addEventListener("resize", () => { needsFit = true; reheat(0.15); });
+
+    applyTF(); reheat(1);
+  })();
+  </script>
+</body>
+</html>
