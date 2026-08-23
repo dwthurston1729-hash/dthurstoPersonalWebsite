@@ -34,6 +34,7 @@ function setTheme(theme) {
 document.querySelectorAll(".fav-table").forEach((table) => {
   const headers = table.querySelectorAll("thead th");
   headers.forEach((th, index) => {
+    if (th.classList.contains("no-sort")) return;
     th.classList.add("sortable");
     th.addEventListener("click", () => sortTable(table, index, th, headers));
   });
@@ -89,5 +90,40 @@ document.querySelectorAll("td.col-memo").forEach((cell) => {
 document.querySelectorAll(".fav-group .sub-title").forEach((title) => {
   title.addEventListener("click", () => {
     title.parentElement.classList.toggle("collapsed");
+  });
+});
+
+// Deletable rows (e.g. the Vocabulary table). Removals persist in this browser
+// via localStorage, keyed by the row's title cell so they survive page updates.
+const DELETED_KEY = "deletedRows";
+const getDeletedRows = () => {
+  try {
+    return JSON.parse(localStorage.getItem(DELETED_KEY)) || [];
+  } catch (e) {
+    return [];
+  }
+};
+const rowKey = (row) => {
+  const label = row.querySelector(".col-title");
+  return (label ? label.textContent : row.textContent).trim();
+};
+
+document.querySelectorAll("table.deletable-rows tbody tr").forEach((row) => {
+  // Hide rows the user previously removed
+  if (getDeletedRows().includes(rowKey(row))) {
+    row.remove();
+    return;
+  }
+  const btn = row.querySelector(".row-delete");
+  if (!btn) return;
+  btn.addEventListener("click", () => {
+    const key = rowKey(row);
+    if (!confirm('Remove "' + key + '" from the table?')) return;
+    const list = getDeletedRows();
+    if (!list.includes(key)) {
+      list.push(key);
+      localStorage.setItem(DELETED_KEY, JSON.stringify(list));
+    }
+    row.remove();
   });
 });

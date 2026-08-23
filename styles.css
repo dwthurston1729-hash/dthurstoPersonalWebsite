@@ -85,6 +85,17 @@ a:hover { opacity: 0.75; }
 .theme-toggle svg { width: 18px; height: 18px; display: block; }
 .theme-toggle:hover { border-color: var(--accent); transform: scale(1.05); }
 
+/* Row-delete button (Vocabulary table) */
+.vocab-note { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 18px; }
+.col-remove { width: 1%; text-align: center; white-space: nowrap; }
+.row-delete {
+  border: none; background: transparent; cursor: pointer;
+  color: var(--text-muted); font-size: 1.2rem; line-height: 1;
+  padding: 2px 8px; border-radius: 8px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.row-delete:hover { color: #e5484d; background: rgba(229, 72, 77, 0.12); }
+
 /* ---------- Hero ---------- */
 .hero { padding: 110px 24px 80px; }
 .eyebrow { color: var(--accent); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; font-size: 0.85rem; margin-bottom: 16px; }

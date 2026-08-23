@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz@0,6..72;1,6..72&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 <body class="page-favorites">
   <header class="site-header">
@@ -28,10 +28,11 @@
   <main>
     <section id="vocabulary" class="section container">
       <h3 class="section-title page-title">Vocabulary</h3>
+      <p class="vocab-note">Click a column header to sort. Use the &times; button to remove a word (removals are remembered in this browser).</p>
 
       <div class="fav-group">
         <div class="table-wrap">
-          <table class="fav-table">
+          <table class="fav-table deletable-rows">
             <thead>
               <tr>
                 <th>Word</th>
@@ -40,16 +41,270 @@
                 <th>Antonyms</th>
                 <th>Etymology</th>
                 <th>Mnemonic</th>
+                <th class="no-sort col-remove"></th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td class="col-title">word <em>(part of speech)</em></td>
-                <td>Definition (from the OED)</td>
-                <td>Synonyms</td>
-                <td>Antonyms</td>
-                <td>Etymology</td>
-                <td>Mnemonic</td>
+                <td class="col-title">abate <em>(v.)</em></td>
+                <td>To become less intense or widespread; to reduce in amount or degree.</td>
+                <td>subside, diminish, lessen, wane</td>
+                <td>intensify, increase, amplify</td>
+                <td>Old French <em>abatre</em> "to beat down," from Latin <em>battere</em> "to beat."</td>
+                <td>A storm that "beats down" finally a-<strong>BATE</strong>s (dies down).</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">aberration <em>(n.)</em></td>
+                <td>A departure from what is normal, usual, or expected.</td>
+                <td>anomaly, deviation, oddity, irregularity</td>
+                <td>norm, conformity, regularity</td>
+                <td>Latin <em>aberrare</em> "to stray," from <em>ab-</em> "away" + <em>errare</em> "to wander."</td>
+                <td>An <strong>ab-err</strong>ation is when things "err away" from the norm.</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">abhor <em>(v.)</em></td>
+                <td>To regard with disgust and hatred.</td>
+                <td>loathe, detest, despise</td>
+                <td>adore, cherish, relish</td>
+                <td>Latin <em>abhorrere</em> "to shrink back in horror," from <em>ab-</em> "away" + <em>horrere</em> "to bristle, shudder."</td>
+                <td>ab<strong>HOR</strong> hides "horror" — you abhor what horrifies you.</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">abstain <em>(v.)</em></td>
+                <td>To restrain oneself from doing or enjoying something.</td>
+                <td>refrain, forgo, desist, eschew</td>
+                <td>indulge, partake</td>
+                <td>Latin <em>abstinere</em>, from <em>abs-</em> "from" + <em>tenere</em> "to hold."</td>
+                <td>Ab<strong>stain</strong> — hold yourself back from a "stain" (temptation).</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">acumen <em>(n.)</em></td>
+                <td>The ability to make good judgments and quick decisions.</td>
+                <td>shrewdness, astuteness, insight, discernment</td>
+                <td>obtuseness, ignorance</td>
+                <td>Latin <em>acumen</em> "sharpness, point," from <em>acuere</em> "to sharpen."</td>
+                <td>A<strong>cu</strong>men = a sharp, <em>acute</em> mind.</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">admonish <em>(v.)</em></td>
+                <td>To warn or reprimand someone firmly.</td>
+                <td>reprove, rebuke, caution, chide</td>
+                <td>praise, commend</td>
+                <td>Latin <em>admonere</em> "to advise, warn," from <em>ad-</em> "to" + <em>monere</em> "to warn."</td>
+                <td>An admonishment "mon-ishes" (from <em>monere</em>) — warns you not to do it again.</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">adroit <em>(adj.)</em></td>
+                <td>Clever or skillful, especially in using the hands or mind.</td>
+                <td>deft, dexterous, nimble, skillful</td>
+                <td>clumsy, inept, maladroit</td>
+                <td>French <em>à droit</em> "properly, rightly," from Latin <em>directus</em> "straight."</td>
+                <td>From French <em>droite</em> ("right hand") — the adroit are "handy."</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">affable <em>(adj.)</em></td>
+                <td>Friendly, good-natured, and easy to talk to.</td>
+                <td>genial, amiable, cordial, congenial</td>
+                <td>aloof, surly, brusque</td>
+                <td>Latin <em>affabilis</em> "easy to speak to," from <em>ad-</em> "to" + <em>fari</em> "to speak."</td>
+                <td>Affable people are easy to "fab" (chat) with.</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">alacrity <em>(n.)</em></td>
+                <td>Brisk and cheerful readiness.</td>
+                <td>eagerness, willingness, promptness, zeal</td>
+                <td>reluctance, apathy, sluggishness</td>
+                <td>Latin <em>alacritas</em> "liveliness," from <em>alacer</em> "lively, eager."</td>
+                <td>"a-<strong>LACK</strong>-rity" — you have <em>no lack</em> of enthusiasm.</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">aloof <em>(adj.)</em></td>
+                <td>Cool and distant; emotionally detached or reserved.</td>
+                <td>distant, remote, standoffish, detached</td>
+                <td>friendly, warm, approachable</td>
+                <td>Originally nautical, "to windward"; from <em>a-</em> + <em>loof</em> (the luff of a sail).</td>
+                <td>Aloof = staying "a roof" above everyone else.</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">ambivalent <em>(adj.)</em></td>
+                <td>Having mixed or contradictory feelings about something.</td>
+                <td>undecided, conflicted, torn, uncertain</td>
+                <td>certain, decided, resolute</td>
+                <td>Latin <em>ambi-</em> "both" + <em>valentia</em> "strength."</td>
+                <td><strong>Ambi-</strong> ("both") — you feel pulled both ways.</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">ameliorate <em>(v.)</em></td>
+                <td>To make something bad or unsatisfactory better.</td>
+                <td>improve, better, alleviate, ease</td>
+                <td>worsen, aggravate, exacerbate</td>
+                <td>Latin <em>melior</em> "better."</td>
+                <td>Ameli<strong>or</strong>ate hides <em>melior</em> ("better") — to make better.</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">amenable <em>(adj.)</em></td>
+                <td>Open and responsive to suggestion; easily persuaded or willing to cooperate.</td>
+                <td>agreeable, accommodating, cooperative, receptive</td>
+                <td>obstinate, uncooperative, intransigent</td>
+                <td>Old French <em>amener</em> "to lead to," from Latin <em>ad-</em> + <em>minare</em> "to drive (animals)."</td>
+                <td>a-<strong>MEN</strong>-able — someone who says "amen" to your idea.</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">amiable <em>(adj.)</em></td>
+                <td>Having a friendly and pleasant manner.</td>
+                <td>affable, genial, congenial, good-natured</td>
+                <td>hostile, disagreeable, unfriendly</td>
+                <td>Latin <em>amicabilis</em> "friendly," from <em>amicus</em> "friend."</td>
+                <td>Ami<strong>able</strong> = <em>ami</em> (French "friend") + able.</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">anomaly <em>(n.)</em></td>
+                <td>Something that deviates from what is standard, normal, or expected.</td>
+                <td>aberration, irregularity, deviation, oddity</td>
+                <td>norm, regularity, standard</td>
+                <td>Greek <em>anomalos</em> "uneven," from <em>an-</em> "not" + <em>homalos</em> "even."</td>
+                <td>An-omaly = "not the norm."</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">antipathy <em>(n.)</em></td>
+                <td>A deep-seated feeling of dislike or aversion.</td>
+                <td>aversion, hostility, animosity, enmity</td>
+                <td>affinity, fondness, rapport</td>
+                <td>Greek <em>anti-</em> "against" + <em>pathos</em> "feeling."</td>
+                <td><strong>Anti-</strong> ("against") + <em>pathy</em> ("feeling") — a feeling against.</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">apathy <em>(n.)</em></td>
+                <td>Lack of interest, enthusiasm, or concern.</td>
+                <td>indifference, unconcern, listlessness</td>
+                <td>enthusiasm, passion, interest</td>
+                <td>Greek <em>a-</em> "without" + <em>pathos</em> "feeling."</td>
+                <td><strong>A-</strong> ("without") + <em>pathy</em> ("feeling") — without feeling.</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">appease <em>(v.)</em></td>
+                <td>To pacify or placate someone by giving in to their demands.</td>
+                <td>pacify, placate, mollify, conciliate</td>
+                <td>provoke, aggravate, antagonize</td>
+                <td>Old French <em>apaisier</em>, from <em>a-</em> + <em>pais</em> "peace" (Latin <em>pax</em>).</td>
+                <td>Ap<strong>pease</strong> — to bring "a peace."</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">arbitrary <em>(adj.)</em></td>
+                <td>Based on random choice or personal whim rather than reason.</td>
+                <td>capricious, random, whimsical, subjective</td>
+                <td>reasoned, principled, systematic</td>
+                <td>Latin <em>arbitrarius</em> "depending on the will," from <em>arbiter</em> "judge."</td>
+                <td>An <em>arbiter</em> (judge) deciding by whim is being arbitrary.</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">arduous <em>(adj.)</em></td>
+                <td>Requiring great effort; difficult and tiring.</td>
+                <td>strenuous, laborious, grueling, onerous</td>
+                <td>easy, effortless, undemanding</td>
+                <td>Latin <em>arduus</em> "steep, high, difficult."</td>
+                <td>Climbing something "hard-uous" (steep and hard) is arduous.</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">articulate <em>(adj.)</em></td>
+                <td>Expressing oneself clearly, fluently, and effectively.</td>
+                <td>eloquent, fluent, coherent, lucid</td>
+                <td>inarticulate, incoherent, mumbling</td>
+                <td>Latin <em>articulare</em> "to divide into joints, utter distinctly," from <em>articulus</em> "joint."</td>
+                <td>Articulate speech is "jointed" clearly — word by word.</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">assiduous <em>(adj.)</em></td>
+                <td>Showing great care, attention, and persistence.</td>
+                <td>diligent, industrious, sedulous, tireless</td>
+                <td>negligent, lazy, slack</td>
+                <td>Latin <em>assiduus</em> "constant, busy," from <em>assidere</em> "to sit down to" (<em>ad-</em> + <em>sedere</em> "to sit").</td>
+                <td>Assi<strong>d</strong>uous — you "sit" (<em>sed-</em>) at your work steadily.</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">astute <em>(adj.)</em></td>
+                <td>Having or showing sharp judgment; shrewd.</td>
+                <td>shrewd, perceptive, canny, discerning</td>
+                <td>obtuse, naive, gullible</td>
+                <td>Latin <em>astutus</em> "cunning," from <em>astus</em> "craft, cunning."</td>
+                <td>An "a-<strong>stute</strong>" student sees through everything.</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">audacious <em>(adj.)</em></td>
+                <td>Showing bold, daring, sometimes reckless confidence.</td>
+                <td>bold, daring, intrepid, brazen</td>
+                <td>timid, cautious, meek</td>
+                <td>Latin <em>audax</em> "bold," from <em>audere</em> "to dare."</td>
+                <td>Auda<strong>cious</strong> — full of "dare-ing."</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">augment <em>(v.)</em></td>
+                <td>To make something greater by adding to it.</td>
+                <td>increase, enlarge, supplement, boost</td>
+                <td>diminish, reduce, decrease</td>
+                <td>Latin <em>augere</em> "to increase."</td>
+                <td>Aug<strong>ment</strong> adds "more" to what's there.</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">auspicious <em>(adj.)</em></td>
+                <td>Giving or being a sign of future success; favorable.</td>
+                <td>promising, favorable, propitious, encouraging</td>
+                <td>ominous, inauspicious, unfavorable</td>
+                <td>Latin <em>auspicium</em> "divination by observing birds," from <em>avis</em> "bird" + <em>specere</em> "to look."</td>
+                <td>The ancients read birds for good omens — an auspicious start.</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">austere <em>(adj.)</em></td>
+                <td>Severe or strict in manner; or plain and without comfort or adornment.</td>
+                <td>stern, severe, spartan, ascetic</td>
+                <td>lenient, lavish, indulgent</td>
+                <td>Greek <em>austeros</em> "harsh, bitter."</td>
+                <td>"a-<strong>STEER</strong>" strict — bare, stern, and disciplined.</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">avarice <em>(n.)</em></td>
+                <td>Extreme greed for wealth or material gain.</td>
+                <td>greed, cupidity, rapacity, covetousness</td>
+                <td>generosity, munificence</td>
+                <td>Latin <em>avaritia</em>, from <em>avarus</em> "greedy," from <em>avere</em> "to crave."</td>
+                <td>a-<strong>VAR</strong>-ice — craving to hoard every last coin.</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
+              </tr>
+              <tr>
+                <td class="col-title">averse <em>(adj.)</em></td>
+                <td>Having a strong dislike of or opposition to something.</td>
+                <td>opposed, disinclined, reluctant, loath</td>
+                <td>eager, inclined, keen</td>
+                <td>Latin <em>aversus</em> "turned away," from <em>ab-</em> "from" + <em>vertere</em> "to turn."</td>
+                <td>You "avert" (turn away from) what you're averse to.</td>
+                <td class="col-remove"><button class="row-delete" title="Remove word" aria-label="Remove word">&times;</button></td>
               </tr>
             </tbody>
           </table>
@@ -58,6 +313,6 @@
     </section>
   </main>
 
-  <script src="script.js?v=11"></script>
+  <script src="script.js?v=12"></script>
 </body>
 </html>
