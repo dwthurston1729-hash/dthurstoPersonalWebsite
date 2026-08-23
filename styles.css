@@ -76,11 +76,13 @@ a:hover { opacity: 0.75; }
 .nav-links a { color: var(--text); font-weight: 500; font-size: 0.9rem; }
 .nav-links a.active { color: var(--accent); font-weight: 600; }
 .theme-toggle {
-  width: 34px; height: 34px; padding: 0; cursor: pointer; font-size: 0;
-  border-radius: 50%; border: 2px solid var(--border); overflow: hidden;
-  background: url("wp4106132.jpg") center / cover no-repeat, var(--accent-soft);
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  width: 34px; height: 34px; padding: 0; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; border: 2px solid var(--border);
+  background: var(--accent-soft); color: var(--accent);
+  transition: border-color 0.15s ease, transform 0.15s ease, color 0.15s ease;
 }
+.theme-toggle svg { width: 18px; height: 18px; display: block; }
 .theme-toggle:hover { border-color: var(--accent); transform: scale(1.05); }
 
 /* ---------- Hero ---------- */
